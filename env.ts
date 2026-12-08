@@ -24,24 +24,24 @@ const EXPO_PUBLIC_APP_ENV = (process.env.EXPO_PUBLIC_APP_ENV
   ?? 'development') as z.infer<typeof envSchema>['EXPO_PUBLIC_APP_ENV'];
 
 const BUNDLE_IDS = {
-  development: 'com.obytes.development',
-  preview: 'com.obytes.preview',
-  production: 'com.obytes',
+  development: 'me.gartland.mytrails.development',
+  preview: 'me.gartland.mytrails.preview',
+  production: 'me.gartland.mytrails',
 } as const;
 
 const PACKAGES = {
-  development: 'com.obytes.development',
-  preview: 'com.obytes.preview',
-  production: 'com.obytes',
+  development: 'me.gartland.mytrails.development',
+  preview: 'me.gartland.mytrails.preview',
+  production: 'me.gartland.mytrails',
 } as const;
 
 const SCHEMES = {
-  development: 'obytesApp',
-  preview: 'obytesApp.preview',
-  production: 'obytesApp',
+  development: 'mytrails',
+  preview: 'mytrails.preview',
+  production: 'mytrails',
 } as const;
 
-const NAME = 'ObytesApp';
+const NAME = 'MyTrails';
 
 // Check if strict validation is required (before prebuild)
 const STRICT_ENV_VALIDATION = process.env.STRICT_ENV_VALIDATION === '1';
