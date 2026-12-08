@@ -11,16 +11,16 @@
 - **TanStack Form + Zod** - Type-safe form handling and validation
 - **MMKV** - Encrypted local storage
 - **Jest + React Testing Library** - Unit testing
+- **MapLibre React Native v11** + **expo-location** - Offline-capable vector maps and GPS. Native code, so use a development build (`pnpm prebuild` + `pnpm ios/android`), not Expo Go
 
 ## What: Project Structure
 
 ```
 src/
 ├── app/              # Expo Router file-based routes (add new routes here)
-├── features/         # Feature modules - auth, feed, settings are EXAMPLES
+├── features/         # Feature modules (map/ is the main trail map screen)
 ├── components/ui/    # Pre-built UI components (button, input, modal, etc.)
-├── lib/              # Pre-configured utilities (api, auth, i18n, storage)
-├── translations/     # i18n files (en.json, ar.json - add more languages)
+├── lib/              # Pre-configured utilities (api, storage)
 └── global.css        # TailwindCSS configuration
 
 Root Files:
@@ -52,9 +52,9 @@ pnpm build:production:ios       # EAS production build
 
 - **Create features**: New folder in `src/features/[your-feature]/` with screens, components, API hooks
 - **Add routes**: Create files in `src/app/` (file-based routing)
-- **Forms**: Use TanStack Form + Zod (see `src/features/auth/components/login-form.tsx`)
-- **Data fetching**: Use React Query (see `src/features/feed/api.ts`)
-- **Global state**: Use Zustand (see `src/features/auth/use-auth-store.tsx`)
+- **Forms**: Use TanStack Form + Zod
+- **Data fetching**: Use React Query with the client in `src/lib/api/`
+- **Global state**: Use Zustand (`createSelectors` helper in `src/lib/utils.ts`)
 - **Styling**: NativeWind/Tailwind classes (see `src/components/ui/button.tsx`)
 - **Storage**: Use MMKV via `src/lib/storage.tsx` for sensitive data
 - **Imports**: Always use `@/` prefix, never relative imports
