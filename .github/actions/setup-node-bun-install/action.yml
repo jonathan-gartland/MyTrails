@@ -1,0 +1,24 @@
+# ✍️ Description:
+# Composite action used by most workflows to set up Node + Bun and install dependencies.
+# Updating the Bun or Node version here is reflected in all workflows.
+# Node is still needed: Jest, Metro, and the Expo/EAS CLIs run on Node.
+
+# 👀 Example usage:
+#       - name : 📦 Setup Node + Bun + install deps
+#         uses: ./.github/actions/setup-node-bun-install
+
+name: 'Setup Node + Bun + Install Dependencies'
+description: 'Setup Node + Bun + Install Dependencies'
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version-file: package.json
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: 📦 Install Project Dependencies
+      run: bun install --frozen-lockfile
+      shell: bash
