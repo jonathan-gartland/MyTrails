@@ -16,6 +16,7 @@ import {
   MAP_STYLE_URL,
   TRAIL_ZOOM,
 } from '@/features/map/constants';
+import { OfflineStatus } from '@/features/map/offline-status';
 import { TrailLayers } from '@/features/map/trail-layers';
 
 export function MapScreen() {
@@ -47,6 +48,8 @@ export function MapScreen() {
         <TrailLayers />
         {hasLocation && <NativeUserLocation mode="heading" />}
       </MapView>
+
+      <OfflineStatus />
 
       <View
         className="absolute inset-x-4"
