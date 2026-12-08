@@ -6,8 +6,10 @@ import {
   AREA_PACK,
   BASE_PACK,
   countTiles,
+  deleteSavedArea,
   ensureBasePack,
   isPackComplete,
+  listSavedAreas,
   saveAreaPack,
 } from '@/features/map/offline-pack';
 
@@ -147,5 +149,35 @@ describe('saveAreaPack', () => {
       l.onProgress,
       l.onError,
     );
+  });
+});
+
+describe('listSavedAreas', () => {
+  it('returns only saved areas, newest first, with their status', async () => {
+    const done = status({ state: 'complete', percentage: 100 });
+    const area = (id: string, savedAt: string) => ({
+      id,
+      metadata: { name: AREA_PACK.name, savedAt },
+      bounds: MAINE_BOUNDS,
+      status: jest.fn().mockResolvedValue(done),
+    });
+    const base = fakePack('base', BASE_PACK.version, done);
+    manager.getPacks.mockResolvedValue([
+      area('older', '2026-12-01T10:00:00.000Z'),
+      base,
+      area('newer', '2026-12-08T10:00:00.000Z'),
+    ] as never);
+
+    const areas = await listSavedAreas();
+
+    expect(areas.map(a => a.id)).toEqual(['newer', 'older']);
+    expect(areas[0]).toMatchObject({ savedAt: '2026-12-08T10:00:00.000Z', status: done });
+  });
+});
+
+describe('deleteSavedArea', () => {
+  it('deletes the pack', async () => {
+    await deleteSavedArea('area-1');
+    expect(manager.deletePack).toHaveBeenCalledWith('area-1');
   });
 });
