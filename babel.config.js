@@ -11,7 +11,7 @@ module.exports = function (api) {
           root: ['./'],
           alias: {
             '@': './src',
-            '@env': './src/lib/env.js',
+            '@env': './env.ts',
             '@assets': './assets',
           },
           extensions: [
@@ -27,7 +27,6 @@ module.exports = function (api) {
           ],
         },
       ],
-      'react-native-reanimated/plugin',
     ],
   };
 };

@@ -34,7 +34,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
   updates: {
     fallbackToCacheTimeout: 0,
   },
@@ -117,6 +116,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@maplibre/maplibre-react-native',
     'expo-router',
     ['app-icon-badge', appIconBadgeConfig],
-    ['react-native-edge-to-edge'],
+    'expo-image',
+    'expo-status-bar',
+    [
+      'expo-build-properties',
+      {
+        ios: {
+          // Required to build with the iOS 27 SDK (Xcode 27).
+          enableSceneSupport: true,
+        },
+      },
+    ],
+    // Xcode 27: pod deployment targets must be >= iOS 15.
+    './plugins/with-ios-pods-deployment-target',
+    // Xcode 27's clang can't build fmt 11 as C++20; build that pod as C++17.
+    './plugins/with-ios-fmt-cxx17',
   ],
 });

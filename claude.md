@@ -2,8 +2,8 @@
 
 ## What: Technology Stack
 
-- **Expo SDK 54** with React Native 0.81.5 - Managed React Native development
-- **TypeScript** - Strict type safety throughout
+- **Expo SDK 57** with React Native 0.86.3 and React 19.2 - Managed React Native development
+- **TypeScript 6** - Strict type safety throughout (no `baseUrl`; test globals come from `"types": ["jest", "node"]`)
 - **Expo Router 6** - File-based routing (like Next.js)
 - **TailwindCSS** via Uniwind/Nativewind - Utility-first styling for React Native
 - **Zustand** - Lightweight global state management
@@ -71,3 +71,15 @@ bun run build:production:ios   # EAS production build
 - ✅ **DO** use EAS Build for production: `bun run build:production:ios`
 - ✅ **DO** prefix env vars with `EXPO_PUBLIC_*` for app access
 - ❌ **DO NOT** modify `android/` or `ios/` directly (use Expo config plugins)
+
+## Known local-environment issues (Xcode 27)
+
+- Xcode 27 replaced Simulator.app with DeviceHub. Expo CLI 57 finds DeviceHub, so `bun run ios` works
+  (SDK 54's CLI fails with "Can't determine id of Simulator app"). If `run:ios` treats a simulator as a
+  physical device (fixed in SDK 58), pass `--device <udid>` (from `xcrun simctl list devices available`).
+- Building with the iOS 27 SDK requires iOS scene support; `expo-build-properties`
+  (`ios.enableSceneSupport`) in `app.config.ts` turns it on.
+- Xcode 27 requires pod deployment targets ≥ iOS 15; `plugins/with-ios-pods-deployment-target.js` handles it.
+- Xcode 27's clang can't compile fmt 11 (React Native 0.76.9+) as C++20;
+  `plugins/with-ios-fmt-cxx17.js` builds that one pod as C++17.
+- Navigation imports come from `expo-router/react-navigation`, not `@react-navigation/native`.

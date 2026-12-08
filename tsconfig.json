@@ -1,13 +1,13 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
       "@assets/*": ["./assets/*"],
-      "@env": ["env.ts"]
+      "@env": ["./env.ts"]
     },
     "checkJs": true,
+    "types": ["jest", "node"],
     "strict": true,
     "esModuleInterop": true
   },
