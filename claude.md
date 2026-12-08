@@ -11,7 +11,7 @@
 - **TanStack Form + Zod** - Type-safe form handling and validation
 - **MMKV** - Encrypted local storage
 - **Jest + React Testing Library** - Unit testing
-- **MapLibre React Native v11** + **expo-location** - Offline-capable vector maps and GPS. Native code, so use a development build (`pnpm prebuild` + `pnpm ios/android`), not Expo Go
+- **MapLibre React Native v11** + **expo-location** - Offline-capable vector maps and GPS. Native code, so use a development build (`bun run prebuild` + `bun run ios/android`), not Expo Go
 
 ## What: Project Structure
 
@@ -33,19 +33,19 @@ Root Files:
 
 **Essential Commands:**
 ```bash
-pnpm start              # Start dev server
-pnpm ios/android        # Run on platform
-pnpm lint               # ESLint check
-pnpm type-check         # TypeScript validation
-pnpm test               # Run Jest tests
-pnpm check-all          # All quality checks
+bun run start          # Start dev server
+bun run ios/android    # Run on platform
+bun run lint           # ESLint check
+bun run type-check     # TypeScript validation
+bun run test           # Run Jest tests
+bun run check-all      # All quality checks
 ```
 
 **Environment-Specific:**
 ```bash
-pnpm start:preview              # Preview environment
-pnpm ios:production             # Production iOS
-pnpm build:production:ios       # EAS production build
+bun run start:preview          # Preview environment
+bun run ios:production         # Production iOS
+bun run build:production:ios   # EAS production build
 ```
 
 ## How: Key Patterns
@@ -65,6 +65,6 @@ pnpm build:production:ios       # EAS production build
 - ✅ **DO** follow feature-based structure: `src/features/[name]/`
 - ✅ **DO** use TanStack Form for forms (not react-hook-form)
 - ✅ **DO** use MMKV storage for sensitive data (not AsyncStorage)
-- ✅ **DO** use EAS Build for production: `pnpm build:production:ios`
+- ✅ **DO** use EAS Build for production: `bun run build:production:ios`
 - ✅ **DO** prefix env vars with `EXPO_PUBLIC_*` for app access
 - ❌ **DO NOT** modify `android/` or `ios/` directly (use Expo config plugins)
