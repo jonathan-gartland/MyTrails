@@ -1,8 +1,4 @@
-import type {
-  CameraRef,
-  LngLatBounds,
-  TrackUserLocation,
-} from '@maplibre/maplibre-react-native';
+import type { LngLatBounds } from '@maplibre/maplibre-react-native';
 import {
   Camera,
   Map as MapView,
@@ -19,21 +15,16 @@ import {
   MAINE_CENTER,
   MAINE_ZOOM,
   MAP_STYLE_URL,
-  TRAIL_ZOOM,
 } from '@/features/map/constants';
 import { OfflineStatus } from '@/features/map/offline-status';
 import { SaveAreaButton } from '@/features/map/save-area-button';
 import { TrailLayers } from '@/features/map/trail-layers';
-import { useMapFocus } from '@/features/map/use-map-focus';
+import { useMapCamera } from '@/features/map/use-map-camera';
 import { useSaveArea } from '@/features/map/use-save-area';
 
 export function MapScreen() {
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = Location.useForegroundPermissions();
-  const [tracking, setTracking] = React.useState<TrackUserLocation | null>(
-    'heading',
-  );
-
   React.useEffect(() => {
     if (permission && !permission.granted && permission.canAskAgain) {
       requestPermission();
@@ -44,33 +35,7 @@ export function MapScreen() {
   const [bounds, setBounds] = React.useState<LngLatBounds | null>(null);
   const saveArea = useSaveArea();
   const router = useRouter();
-  const cameraRef = React.useRef<CameraRef>(null);
-  const pendingFocus = React.useRef<LngLatBounds | null>(null);
-  const [focusRequest, setFocusRequest] = React.useState(0);
-
-  // An area picked on the saved areas screen: stop following GPS so tracking
-  // doesn't pull the camera back, then fly there once tracking is off.
-  React.useEffect(
-    () =>
-      useMapFocus.subscribe(({ bounds: target, clear }) => {
-        if (!target) {
-          return;
-        }
-        pendingFocus.current = target;
-        clear();
-        setTracking(null);
-        setFocusRequest(n => n + 1);
-      }),
-    [],
-  );
-
-  React.useEffect(() => {
-    const target = pendingFocus.current;
-    if (tracking === null && target) {
-      pendingFocus.current = null;
-      cameraRef.current?.fitBounds(target, { duration: 800, easing: 'fly' });
-    }
-  }, [tracking, focusRequest]);
+  const { cameraRef, tracking, setTracking, onZoomChange } = useMapCamera(hasLocation);
 
   return (
     <View className="flex-1">
@@ -80,12 +45,14 @@ export function MapScreen() {
         mapStyle={MAP_STYLE_URL}
         compass
         scaleBar
-        onRegionDidChange={event => setBounds(event.nativeEvent.bounds)}
+        onRegionDidChange={(event) => {
+          onZoomChange(event.nativeEvent.zoom);
+          setBounds(event.nativeEvent.bounds);
+        }}
       >
         <Camera
           ref={cameraRef}
           initialViewState={{ center: MAINE_CENTER, zoom: MAINE_ZOOM }}
-          zoom={hasLocation && tracking ? TRAIL_ZOOM : undefined}
           trackUserLocation={hasLocation ? tracking ?? undefined : undefined}
           onTrackUserLocationChange={event =>
             setTracking(event.nativeEvent.trackUserLocation)}
