@@ -1,4 +1,5 @@
 import type {
+  LngLatBounds,
   OfflinePack,
   OfflinePackErrorListener,
   OfflinePackProgressListener,
@@ -70,6 +71,67 @@ export async function ensureBasePack({
       minZoom: BASE_PACK.minZoom,
       maxZoom: BASE_PACK.maxZoom,
       metadata: { name: BASE_PACK.name, version: BASE_PACK.version },
+    },
+    onProgress,
+    onError,
+  );
+}
+
+/**
+ * "Save this area" packs: full-detail base map for the visible area.
+ * OpenFreeMap vector tiles stop at z14 (MapLibre overzooms past it), so z14
+ * already gives full detail. `maxTiles` keeps one area under roughly 50 MB.
+ */
+export const AREA_PACK = {
+  name: 'area',
+  minZoom: 12,
+  maxZoom: 14,
+  maxTiles: 2000,
+} as const;
+
+const MAX_MERCATOR_LAT = 85.0511;
+
+function tileXY(lon: number, lat: number, zoom: number) {
+  const n = 2 ** zoom;
+  const clampedLat = Math.max(-MAX_MERCATOR_LAT, Math.min(MAX_MERCATOR_LAT, lat));
+  const rad = (clampedLat * Math.PI) / 180;
+  const x = Math.floor(((lon + 180) / 360) * n);
+  const y = Math.floor(
+    ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n,
+  );
+  return {
+    x: Math.min(Math.max(x, 0), n - 1),
+    y: Math.min(Math.max(y, 0), n - 1),
+  };
+}
+
+/** Number of tiles covering `bounds` across a zoom range (one source). */
+export function countTiles(
+  [west, south, east, north]: LngLatBounds,
+  minZoom: number,
+  maxZoom: number,
+) {
+  let total = 0;
+  for (let z = minZoom; z <= maxZoom; z++) {
+    const topLeft = tileXY(west, north, z);
+    const bottomRight = tileXY(east, south, z);
+    total += (bottomRight.x - topLeft.x + 1) * (bottomRight.y - topLeft.y + 1);
+  }
+  return total;
+}
+
+/** Starts downloading full-detail base map tiles for `bounds`. */
+export function saveAreaPack(
+  bounds: LngLatBounds,
+  { onProgress, onError }: Listeners,
+): Promise<OfflinePack> {
+  return OfflineManager.createPack(
+    {
+      mapStyle: MAP_STYLE_URL,
+      bounds,
+      minZoom: AREA_PACK.minZoom,
+      maxZoom: AREA_PACK.maxZoom,
+      metadata: { name: AREA_PACK.name, savedAt: new Date().toISOString() },
     },
     onProgress,
     onError,

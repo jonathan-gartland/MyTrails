@@ -1,4 +1,7 @@
-import type { TrackUserLocation } from '@maplibre/maplibre-react-native';
+import type {
+  LngLatBounds,
+  TrackUserLocation,
+} from '@maplibre/maplibre-react-native';
 import {
   Camera,
   Map as MapView,
@@ -17,7 +20,9 @@ import {
   TRAIL_ZOOM,
 } from '@/features/map/constants';
 import { OfflineStatus } from '@/features/map/offline-status';
+import { SaveAreaButton } from '@/features/map/save-area-button';
 import { TrailLayers } from '@/features/map/trail-layers';
+import { useSaveArea } from '@/features/map/use-save-area';
 
 export function MapScreen() {
   const insets = useSafeAreaInsets();
@@ -33,11 +38,19 @@ export function MapScreen() {
   }, [permission, requestPermission]);
 
   const hasLocation = permission?.granted === true;
+  const [bounds, setBounds] = React.useState<LngLatBounds | null>(null);
+  const saveArea = useSaveArea();
 
   return (
     <View className="flex-1">
       <FocusAwareStatusBar />
-      <MapView style={styles.map} mapStyle={MAP_STYLE_URL} compass scaleBar>
+      <MapView
+        style={styles.map}
+        mapStyle={MAP_STYLE_URL}
+        compass
+        scaleBar
+        onRegionDidChange={event => setBounds(event.nativeEvent.bounds)}
+      >
         <Camera
           initialViewState={{ center: MAINE_CENTER, zoom: MAINE_ZOOM }}
           zoom={hasLocation && tracking ? TRAIL_ZOOM : undefined}
@@ -49,15 +62,20 @@ export function MapScreen() {
         {hasLocation && <NativeUserLocation mode="heading" />}
       </MapView>
 
-      <OfflineStatus />
+      <OfflineStatus area={saveArea.state} />
 
       <View
-        className="absolute inset-x-4"
+        className="absolute inset-x-4 gap-2"
         style={{ bottom: insets.bottom + 16 }}
         pointerEvents="box-none"
       >
+        <SaveAreaButton
+          bounds={bounds}
+          state={saveArea.state}
+          onSave={saveArea.save}
+        />
         {!hasLocation && permission && (
-          <View className="mb-2 rounded-lg bg-white/90 p-3 dark:bg-charcoal-900/90">
+          <View className="rounded-lg bg-white/90 p-3 dark:bg-charcoal-900/90">
             <Text className="text-sm">
               Location access is off, so your position can&apos;t be shown.
             </Text>
