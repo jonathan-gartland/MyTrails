@@ -25,6 +25,13 @@ cd ./repo-name
 bun install
 ```
 
+Build the offline Maine trail tiles. The app bundles `assets/maps/maine-trails.pmtiles`, which is too large for git, so this is required before the first run or EAS build (and to refresh trail data):
+
+```sh
+brew install osmium-tool tippecanoe
+./tiles/build-maine-trails.sh
+```
+
 To run the app on ios
 
 ```sh

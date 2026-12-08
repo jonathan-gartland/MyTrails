@@ -33,6 +33,7 @@ Root Files:
 
 **Essential Commands:**
 ```bash
+./tiles/build-maine-trails.sh  # Build assets/maps/maine-trails.pmtiles (required before bundling; gitignored)
 bun run start          # Start dev server
 bun run ios/android    # Run on platform
 bun run lint           # ESLint check
@@ -57,7 +58,8 @@ bun run build:production:ios   # EAS production build
 - **Global state**: Use Zustand (`createSelectors` helper in `src/lib/utils.ts`)
 - **Styling**: NativeWind/Tailwind classes (see `src/components/ui/button.tsx`)
 - **Storage**: Use MMKV via `src/lib/storage.tsx` for sensitive data
-- **Imports**: Always use `@/` prefix, never relative imports
+- **Imports**: Always use `@/` prefix, never relative imports (`@assets/` for files in `assets/`)
+- **Trail map**: Offline trails come from the bundled PMTiles (`src/features/map/use-trails-tiles-url.ts`) and are styled in `src/features/map/trail-layers.tsx` (layers: `trails`, `junctions`). If you add files to `.gitignore`, mirror them in `.easignore`
 
 ## How: Essential Rules
 
