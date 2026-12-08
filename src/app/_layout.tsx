@@ -41,6 +41,7 @@ export default function RootLayout() {
     <Providers onLayout={onLayoutRootView}>
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="saved-areas" options={{ title: 'Saved areas' }} />
       </Stack>
     </Providers>
   );

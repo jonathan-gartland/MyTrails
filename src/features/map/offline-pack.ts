@@ -137,3 +137,31 @@ export function saveAreaPack(
     onError,
   );
 }
+
+export type SavedArea = {
+  id: string;
+  bounds: LngLatBounds;
+  savedAt: string | null;
+  status: OfflinePackStatus;
+};
+
+/** Areas saved with "Save this area", newest first. */
+export async function listSavedAreas(): Promise<SavedArea[]> {
+  const packs = await OfflineManager.getPacks();
+  const areas = await Promise.all(
+    packs
+      .filter(p => p.metadata.name === AREA_PACK.name)
+      .map(async p => ({
+        id: p.id,
+        bounds: p.bounds,
+        savedAt: typeof p.metadata.savedAt === 'string' ? p.metadata.savedAt : null,
+        status: await p.status(),
+      })),
+  );
+  return areas.sort((a, b) => (b.savedAt ?? '').localeCompare(a.savedAt ?? ''));
+}
+
+/** Deletes a saved area. Tiles still used by other packs are kept. */
+export function deleteSavedArea(id: string) {
+  return OfflineManager.deletePack(id);
+}
