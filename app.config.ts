@@ -107,7 +107,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
-    'expo-localization',
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'MyTrails uses your location to show where you are on the trail map.',
+      },
+    ],
+    '@maplibre/maplibre-react-native',
     'expo-router',
     ['app-icon-badge', appIconBadgeConfig],
     ['react-native-edge-to-edge'],
