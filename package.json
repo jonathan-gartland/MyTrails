@@ -53,6 +53,7 @@
     "app-icon-badge": "^0.1.2",
     "axios": "^1.13.2",
     "expo": "~54.0.32",
+    "expo-asset": "~12.0.14",
     "expo-constants": "~18.0.13",
     "expo-dev-client": "~6.0.20",
     "expo-font": "~14.0.11",

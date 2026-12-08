@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build build/maine-trails.pmtiles from OpenStreetMap data.
+# Build assets/maps/maine-trails.pmtiles from OpenStreetMap data.
+# The app bundles that file, so run this before `bun run ios/android` or an EAS build.
 #
 # Requires: curl, osmium-tool, tippecanoe, python3
 #   brew install osmium-tool tippecanoe
@@ -50,4 +51,8 @@ tippecanoe \
   -L trails:build/trails.geojsonseq \
   -L junctions:build/junctions.geojsonseq
 
-ls -lh build/maine-trails.pmtiles
+echo "==> Copying into the app bundle"
+mkdir -p ../assets/maps
+cp build/maine-trails.pmtiles ../assets/maps/maine-trails.pmtiles
+
+ls -lh ../assets/maps/maine-trails.pmtiles

@@ -23,3 +23,5 @@ expo-env.d.ts
 # @end expo-cli
 # Tile pipeline downloads and outputs
 tiles/build/
+# Built trail tiles (bundled into the app, too large for git; see tiles/)
+assets/maps/*.pmtiles

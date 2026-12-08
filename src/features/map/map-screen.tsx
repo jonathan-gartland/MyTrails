@@ -16,6 +16,7 @@ import {
   MAP_STYLE_URL,
   TRAIL_ZOOM,
 } from '@/features/map/constants';
+import { TrailLayers } from '@/features/map/trail-layers';
 
 export function MapScreen() {
   const insets = useSafeAreaInsets();
@@ -43,6 +44,7 @@ export function MapScreen() {
           onTrackUserLocationChange={event =>
             setTracking(event.nativeEvent.trackUserLocation)}
         />
+        <TrailLayers />
         {hasLocation && <NativeUserLocation mode="heading" />}
       </MapView>
 
