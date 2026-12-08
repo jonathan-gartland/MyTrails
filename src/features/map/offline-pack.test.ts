@@ -3,9 +3,12 @@ import { OfflineManager } from '@maplibre/maplibre-react-native';
 
 import { MAINE_BOUNDS, MAP_STYLE_URL } from '@/features/map/constants';
 import {
+  AREA_PACK,
   BASE_PACK,
+  countTiles,
   ensureBasePack,
   isPackComplete,
+  saveAreaPack,
 } from '@/features/map/offline-pack';
 
 jest.mock('@maplibre/maplibre-react-native', () => ({
@@ -111,5 +114,38 @@ describe('isPackComplete', () => {
     expect(isPackComplete(status({ state: 'complete' }))).toBe(true);
     expect(isPackComplete(status({ state: 'inactive', percentage: 100 }))).toBe(true);
     expect(isPackComplete(status({ state: 'active', percentage: 99.9 }))).toBe(false);
+  });
+});
+
+describe('countTiles', () => {
+  it('counts tiles across a zoom range', () => {
+    // Same figures as the Python estimate used to size the base pack.
+    expect(countTiles(MAINE_BOUNDS, 0, 14)).toBe(76262);
+    expect(countTiles(MAINE_BOUNDS, 11, 11)).toBe(925);
+  });
+
+  it('counts a single tile for a tiny area', () => {
+    expect(countTiles([-70.001, 44.0, -70.0, 44.001], 12, 12)).toBe(1);
+  });
+});
+
+describe('saveAreaPack', () => {
+  it('creates a detail pack for the given bounds', async () => {
+    const bounds: [number, number, number, number] = [-70.3, 43.6, -70.2, 43.7];
+    const l = listeners();
+
+    await saveAreaPack(bounds, l);
+
+    expect(manager.createPack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mapStyle: MAP_STYLE_URL,
+        bounds,
+        minZoom: AREA_PACK.minZoom,
+        maxZoom: AREA_PACK.maxZoom,
+        metadata: expect.objectContaining({ name: AREA_PACK.name }),
+      }),
+      l.onProgress,
+      l.onError,
+    );
   });
 });

@@ -60,7 +60,7 @@ bun run build:production:ios   # EAS production build
 - **Storage**: Use MMKV via `src/lib/storage.tsx` for sensitive data
 - **Imports**: Always use `@/` prefix, never relative imports (`@assets/` for files in `assets/`)
 - **Trail map**: Offline trails come from the bundled PMTiles (`src/features/map/use-trails-tiles-url.ts`) and are styled in `src/features/map/trail-layers.tsx` (layers: `trails`, `junctions`). If you add files to `.gitignore`, mirror them in `.easignore`
-- **Offline base map**: `src/features/map/offline-pack.ts` downloads a statewide MapLibre offline pack (style, sprites, glyphs, base tiles z0–11). Bump `BASE_PACK.version` when changing the style URL or zoom range; keep trail-layer `text-font` values to fonts the base style uses (Noto Sans Regular/Bold), or their glyphs won't be saved offline
+- **Offline base map**: `src/features/map/offline-pack.ts` downloads a statewide MapLibre offline pack (style, sprites, glyphs, base tiles z0–11). Bump `BASE_PACK.version` when changing the style URL or zoom range; keep trail-layer `text-font` values to fonts the base style uses (Noto Sans Regular/Bold), or their glyphs won't be saved offline. "Save this area" creates extra packs (`AREA_PACK`: z12–14, max 2,000 tiles) for full-detail base map; there is no UI yet to list or delete them
 
 ## How: Essential Rules
 

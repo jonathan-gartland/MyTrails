@@ -1,22 +1,43 @@
+import type { SaveAreaState } from '@/features/map/use-save-area';
 import * as React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, View } from '@/components/ui';
 import { useBasePack } from '@/features/map/use-base-pack';
 
-/** Small pill at the top of the map while the offline base pack downloads. */
-export function OfflineStatus() {
+function areaMessage(area: SaveAreaState) {
+  switch (area.status) {
+    case 'saving':
+      return `Saving this area · ${area.percentage}%`;
+    case 'saved':
+      return 'Area saved for offline use';
+    case 'error':
+      return 'Couldn\'t finish saving this area. It will retry when you\'re online.';
+    default:
+      return null;
+  }
+}
+
+/**
+ * Pill at the top of the map showing offline downloads: the statewide base
+ * pack on first launch, and any "Save this area" download.
+ */
+export function OfflineStatus({ area }: { area: SaveAreaState }) {
   const insets = useSafeAreaInsets();
   const pack = useBasePack();
 
-  let message: string | null = null;
+  const messages: string[] = [];
   if (pack.status === 'downloading') {
-    message = `Saving Maine map for offline use · ${pack.percentage}%`;
+    messages.push(`Saving Maine map for offline use · ${pack.percentage}%`);
   }
   else if (pack.status === 'error') {
-    message = 'Offline map download paused. It will continue when you\'re online.';
+    messages.push('Offline map download paused. It will continue when you\'re online.');
   }
-  if (!message) {
+  const areaText = areaMessage(area);
+  if (areaText) {
+    messages.push(areaText);
+  }
+  if (messages.length === 0) {
     return null;
   }
 
@@ -26,10 +47,12 @@ export function OfflineStatus() {
       style={{ top: insets.top + 8 }}
       pointerEvents="none"
     >
-      <View className="rounded-full bg-white/90 px-3 py-1.5 dark:bg-charcoal-900/90">
-        <Text className="text-xs" testID="offline-status">
-          {message}
-        </Text>
+      <View className="items-center rounded-2xl bg-white/90 px-3 py-1.5 dark:bg-charcoal-900/90">
+        {messages.map(message => (
+          <Text key={message} className="text-xs" testID="offline-status">
+            {message}
+          </Text>
+        ))}
       </View>
     </View>
   );
