@@ -1,0 +1,21 @@
+{
+  "attributes": { "id": "osm_id" },
+  "linear_tags": true,
+  "area_tags": false,
+  "include_tags": [
+    "highway",
+    "name",
+    "ref",
+    "bicycle",
+    "foot",
+    "oneway",
+    "oneway:bicycle",
+    "mtb:scale",
+    "mtb:scale:imba",
+    "surface",
+    "tracktype",
+    "access",
+    "trail_visibility",
+    "sac_scale"
+  ]
+}
