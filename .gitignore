@@ -25,3 +25,6 @@ expo-env.d.ts
 tiles/build/
 # Built trail tiles (bundled into the app, too large for git; see tiles/)
 assets/maps/*.pmtiles
+
+# Locally collected trail names and the GPX files they came from
+tiles/local/
