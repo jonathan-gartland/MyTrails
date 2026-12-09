@@ -16,6 +16,8 @@ const COLORS = {
   path: '#c2410c',
   cycleway: '#1d4ed8',
   track: '#7c5a2b',
+  bike: '#15803d',
+  bikeLabel: '#14532d',
   casing: '#ffffff',
   label: '#3b1d0a',
   junction: '#b91c1c',
@@ -46,6 +48,10 @@ const CASING_WIDTH: LineWidth = [
   16,
   7,
 ];
+
+// Ways meant for bikes (mtb:scale, bicycle=designated/yes, bike routes);
+// bike=1 is set by tiles/add-route-info.py.
+const IS_BIKE: FilterSpecification = ['==', ['get', 'bike'], 1];
 
 const IS_TRACK: FilterSpecification = ['==', ['get', 'highway'], 'track'];
 const NOT_TRACK: FilterSpecification = ['!=', ['get', 'highway'], 'track'];
@@ -83,7 +89,7 @@ const TRAIL_LAYERS: LayerProps[] = [
     'filter': IS_TRACK,
     'layout': { 'line-join': 'round' },
     'paint': {
-      'line-color': COLORS.track,
+      'line-color': ['case', IS_BIKE, COLORS.bike, COLORS.track],
       'line-width': LINE_WIDTH,
       'line-dasharray': [2, 1.5],
     },
@@ -96,10 +102,11 @@ const TRAIL_LAYERS: LayerProps[] = [
     'layout': { 'line-cap': 'round', 'line-join': 'round' },
     'paint': {
       'line-color': [
-        'match',
-        ['get', 'highway'],
-        'cycleway',
+        'case',
+        ['==', ['get', 'highway'], 'cycleway'],
         COLORS.cycleway,
+        IS_BIKE,
+        COLORS.bike,
         COLORS.path,
       ],
       'line-width': LINE_WIDTH,
@@ -137,12 +144,12 @@ const TRAIL_LAYERS: LayerProps[] = [
     'layout': {
       'symbol-placement': 'line',
       'text-field': ['get', 'name'],
-      'text-font': FONT_REGULAR,
+      'text-font': ['case', IS_BIKE, ['literal', FONT_BOLD], ['literal', FONT_REGULAR]],
       'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 16, 13],
       'text-max-angle': 30,
     },
     'paint': {
-      'text-color': COLORS.label,
+      'text-color': ['case', IS_BIKE, COLORS.bikeLabel, COLORS.label],
       'text-halo-color': COLORS.casing,
       'text-halo-width': 1.5,
     },
@@ -191,7 +198,8 @@ const TRAIL_LAYERS: LayerProps[] = [
 ];
 
 /**
- * Offline Maine trails overlay from the bundled PMTiles: colored trail lines,
+ * Offline Maine trails overlay from the bundled PMTiles: colored trail lines
+ * (green for bike trails),
  * names along the lines, one-way arrows, and junction markers for picking a
  * branch at a fork.
  */

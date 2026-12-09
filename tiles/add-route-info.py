@@ -1,0 +1,130 @@
+"""Add route names and a bike flag to trail ways.
+
+Many trail segments in OpenStreetMap have no name of their own but belong to
+a named route relation (a mountain-bike, bicycle or hiking route). This copies
+the route name onto unnamed member ways, so the map can label them, and marks
+ways that are meant for bikes.
+
+Reads:
+  trails.geojsonseq   trail LineStrings from `osmium export` (osm_id property)
+  routes.opl          route relations from `osmium cat -f opl`
+Writes:
+  trails-out.geojsonseq with these extra properties:
+    name         the route name, when the way had no name (name_from=route)
+    routes       names of every route the way belongs to, " / "-joined
+    bike         1 when the way is meant for bikes
+
+Usage: python3 -I add-route-info.py trails.geojsonseq routes.opl out.geojsonseq
+"""
+
+import json
+import re
+import sys
+from collections import defaultdict
+
+# Mountain-bike routes name a trail best, then bicycle routes, then hiking.
+ROUTE_PRIORITY = {"mtb": 0, "bicycle": 1, "hiking": 2, "foot": 3}
+BIKE_ROUTES = {"mtb", "bicycle"}
+BIKE_ACCESS = {"designated", "yes", "permissive"}
+
+OPL_ESCAPE = re.compile(r"%([0-9a-fA-F]+)%")
+
+
+def opl_unescape(text):
+    return OPL_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), text)
+
+
+def parse_opl_relation(line):
+    """Return (tags, member way ids) for an OPL relation line, else None."""
+    if not line.startswith("r"):
+        return None
+    tags, members = {}, []
+    for field in line.rstrip("\n").split(" "):
+        if field.startswith("T") and len(field) > 1:
+            for pair in field[1:].split(","):
+                key, _, value = pair.partition("=")
+                tags[opl_unescape(key)] = opl_unescape(value)
+        elif field.startswith("M") and len(field) > 1:
+            for member in field[1:].split(","):
+                ref = member.split("@", 1)[0]
+                if ref.startswith("w") and ref[1:].isdigit():
+                    members.append(int(ref[1:]))
+    return tags, members
+
+
+def load_routes(path):
+    """Map way id -> list of (priority, route type, name)."""
+    routes_of = defaultdict(list)
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            parsed = parse_opl_relation(line)
+            if not parsed:
+                continue
+            tags, members = parsed
+            kind = tags.get("route")
+            name = tags.get("name")
+            if kind not in ROUTE_PRIORITY or not name:
+                continue
+            for way_id in members:
+                routes_of[way_id].append((ROUTE_PRIORITY[kind], kind, name))
+    return routes_of
+
+
+def is_bike_way(props, route_kinds):
+    if route_kinds & BIKE_ROUTES:
+        return True
+    if props.get("highway") == "cycleway":
+        return True
+    if props.get("bicycle") in BIKE_ACCESS:
+        return True
+    return any(key.startswith("mtb:scale") for key in props)
+
+
+def main(trails_path, routes_path, out_path):
+    routes_of = load_routes(routes_path)
+    total = named_before = named_from_route = bike = 0
+
+    with open(trails_path, encoding="utf-8") as src, open(
+        out_path, "w", encoding="utf-8"
+    ) as out:
+        for line in src:
+            line = line.strip().lstrip("\x1e")
+            if not line:
+                continue
+            feature = json.loads(line)
+            props = feature.setdefault("properties", {})
+            routes = sorted(set(routes_of.get(props.get("osm_id"), [])))
+            total += 1
+
+            if props.get("name"):
+                named_before += 1
+            elif routes:
+                props["name"] = routes[0][2]
+                props["name_from"] = "route"
+                named_from_route += 1
+
+            if routes:
+                names = []
+                for _, _, name in routes:
+                    if name not in names:
+                        names.append(name)
+                props["routes"] = " / ".join(names)
+
+            if is_bike_way(props, {kind for _, kind, _ in routes}):
+                props["bike"] = 1
+                bike += 1
+
+            out.write(json.dumps(feature, separators=(",", ":")) + "\n")
+
+    named = named_before + named_from_route
+    print(
+        f"{total} trail ways: {named_before} named in OSM, "
+        f"{named_from_route} named from routes ({named / max(total, 1):.0%} named), "
+        f"{bike} for bikes"
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    main(*sys.argv[1:])
