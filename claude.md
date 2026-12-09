@@ -7,9 +7,6 @@
 - **Expo Router 6** - File-based routing (like Next.js)
 - **TailwindCSS** via Uniwind/Nativewind - Utility-first styling for React Native
 - **Zustand** - Lightweight global state management
-- **React Query** - Server state and data fetching
-- **TanStack Form + Zod** - Type-safe form handling and validation
-- **MMKV** - Encrypted local storage
 - **Jest + React Testing Library** - Unit testing
 - **MapLibre React Native v11** + **expo-location** - Offline-capable vector maps and GPS. Native code, so use a development build (`bun run prebuild` + `bun run ios/android`), not Expo Go
 
@@ -19,12 +16,12 @@
 src/
 ├── app/              # Expo Router file-based routes (add new routes here)
 ├── features/         # Feature modules (map/ is the main trail map screen)
-├── components/ui/    # Pre-built UI components (button, input, modal, etc.)
-├── lib/              # Pre-configured utilities (api, storage)
+├── components/ui/    # Shared UI: Button, Text, FocusAwareStatusBar, theme colors
+├── lib/              # Utilities (createSelectors, test-utils)
 └── global.css        # TailwindCSS configuration
 
 Root Files:
-├── env.ts           # Environment config (CUSTOMIZE bundle IDs, API URLs)
+├── env.ts           # Environment config (app name, bundle IDs, schemes)
 ├── app.config.ts    # Expo configuration
 └── README.md        # Project-specific documentation
 ```
@@ -53,11 +50,8 @@ bun run build:production:ios   # EAS production build
 
 - **Create features**: New folder in `src/features/[your-feature]/` with screens, components, API hooks
 - **Add routes**: Create files in `src/app/` (file-based routing)
-- **Forms**: Use TanStack Form + Zod
-- **Data fetching**: Use React Query with the client in `src/lib/api/`
 - **Global state**: Use Zustand (`createSelectors` helper in `src/lib/utils.ts`)
 - **Styling**: NativeWind/Tailwind classes (see `src/components/ui/button.tsx`)
-- **Storage**: Use MMKV via `src/lib/storage.tsx` for sensitive data
 - **Imports**: Always use `@/` prefix, never relative imports (`@assets/` for files in `assets/`)
 - **Trail map**: Offline trails come from the bundled PMTiles (`src/features/map/use-trails-tiles-url.ts`) and are styled in `src/features/map/trail-layers.tsx` (layers: `trails`, `junctions`). `tiles/add-route-info.py` names unnamed ways from OSM route relations and sets `bike=1` on ways meant for bikes, which are drawn green with bold labels. Extra names: put GPX files in `tiles/local/gpx/`, run `python3 -I tiles/import-trail-names.py tiles/local/gpx tiles/build/trails-named.geojsonseq tiles/local/trail-names.csv`, then rebuild; the CSV (`osm_id,name,osm_name,source`) is kept and edited locally (gitignored) and only fills unnamed ways. To find a way's `osm_id`, long-press a trail on the map (`trail-info.tsx`, `trail-picker.ts`): it shows the id and can share a ready CSV row If you add files to `.gitignore`, mirror them in `.easignore`
 - **Offline base map**: `src/features/map/offline-pack.ts` downloads a MapLibre offline pack for the covered states (`REGION_BOUNDS`) (style, sprites, glyphs, base tiles z0–11). Bump `BASE_PACK.version` when changing the style URL, zoom range or region; add a state by adding it to `REGIONS` in `tiles/build-trails.sh` and widening `REGION_BOUNDS`; keep trail-layer `text-font` values to fonts the base style uses (Noto Sans Regular/Bold), or their glyphs won't be saved offline. "Save this area" creates extra packs (`AREA_PACK`: z12–14, max 2,000 tiles) for full-detail base map; the Saved areas screen (`src/app/saved-areas.tsx`) lists, shows (via the `useMapFocus` store), and deletes them
@@ -66,8 +60,6 @@ bun run build:production:ios   # EAS production build
 
 - ✅ **DO** use absolute imports: `@/components/ui/button`
 - ✅ **DO** follow feature-based structure: `src/features/[name]/`
-- ✅ **DO** use TanStack Form for forms (not react-hook-form)
-- ✅ **DO** use MMKV storage for sensitive data (not AsyncStorage)
 - ✅ **DO** use EAS Build for production: `bun run build:production:ios`
 - ✅ **DO** prefix env vars with `EXPO_PUBLIC_*` for app access
 - ❌ **DO NOT** modify `android/` or `ios/` directly (use Expo config plugins)
