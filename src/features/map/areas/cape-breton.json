@@ -1,0 +1,10 @@
+{
+  "$schema": "./area.schema.json",
+  "id": "cape-breton",
+  "title": "Cape Breton Island",
+  "sources": ["north-america/canada/nova-scotia"],
+  "circle": { "center": [-60.65, 46.3], "radiusMiles": 60 },
+  "zoom": 8.4,
+  "followOnOpen": false,
+  "baseMaxZoom": 12
+}

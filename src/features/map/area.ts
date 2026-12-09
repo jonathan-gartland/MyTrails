@@ -1,5 +1,6 @@
 import type { LngLat, LngLatBounds } from '@maplibre/maplibre-react-native';
 
+import capeBreton from '@/features/map/areas/cape-breton.json';
 import greaterPortland from '@/features/map/areas/greater-portland.json';
 import kingdomTrails from '@/features/map/areas/kingdom-trails.json';
 import meNhMa from '@/features/map/areas/me-nh-ma.json';
@@ -68,6 +69,7 @@ export const AREAS: Record<string, AreaConfig> = {
   'greater-portland': greaterPortland as AreaConfig,
   'north-conway': northConway as AreaConfig,
   'kingdom-trails': kingdomTrails as AreaConfig,
+  'cape-breton': capeBreton as AreaConfig,
 };
 
 export const DEFAULT_AREA_ID = 'me-nh-ma';

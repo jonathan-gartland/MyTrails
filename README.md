@@ -33,7 +33,7 @@ bun install
 # required before the first run or an EAS build, and refreshes trail data from OpenStreetMap.
 ./tiles/build-trails.sh                     # Maine, New Hampshire, Massachusetts (63 MB)
 ./tiles/build-trails.sh greater-portland    # or one area: 18 miles around Portland (1.6 MB)
-                                            # also: north-conway, kingdom-trails
+                                            # also: north-conway, kingdom-trails, cape-breton
 
 bun run ios       # or: bun run android
 ```
