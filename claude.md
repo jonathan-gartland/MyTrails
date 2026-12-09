@@ -58,7 +58,7 @@ bun run build:production:ios   # EAS production build
 
 ## How: Map areas
 
-Each build is for one map area, a JSON config in `src/features/map/areas/` (registered in `src/features/map/area.ts`; `area.schema.json` documents the fields and gives editors validation; `area.test.ts` fails if a config file isn't registered). Areas: `me-nh-ma` (default), `greater-portland`, `north-conway`, `kingdom-trails`.
+Each build is for one map area, a JSON config in `src/features/map/areas/` (registered in `src/features/map/area.ts`; `area.schema.json` documents the fields and gives editors validation; `area.test.ts` fails if a config file isn't registered). Areas: `me-nh-ma` (default), `greater-portland`, `north-conway`, `kingdom-trails`, `cape-breton` (whole island, base map to z12 so "Save this area" adds detail).
 
 - `sources`: Geofabrik extracts to read: a US state (`maine`, `vermont`) or a full Geofabrik path (`north-america/canada/nova-scotia`). List every state the area touches (North Conway reads `new-hampshire` and `maine`).
 - `circle` (`center` [lon, lat], `radiusMiles`): trails are clipped to the circle (whole ways crossing the edge are kept) and the camera starts at its center. Or `bbox` + `center` to use whole sources.
