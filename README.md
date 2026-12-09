@@ -33,6 +33,7 @@ bun install
 # required before the first run or an EAS build, and refreshes trail data from OpenStreetMap.
 ./tiles/build-trails.sh                     # Maine, New Hampshire, Massachusetts (63 MB)
 ./tiles/build-trails.sh greater-portland    # or one area: 18 miles around Portland (1.6 MB)
+                                            # also: north-conway, kingdom-trails
 
 bun run ios       # or: bun run android
 ```
@@ -45,6 +46,11 @@ A build covers one area, configured in `src/features/map/areas/`. An area lists 
 OpenStreetMap extracts to use and, optionally, a circle to clip trails to. Small areas also
 save the whole base map at full detail for offline use. `build-trails.sh <area>` records the
 area in `.env.local`, so restart the dev server with `-c` after switching.
+
+To add your own area, copy a config (for example `kingdom-trails.json`), change the id, title,
+sources and circle, and register it in `src/features/map/area.ts`. `area.schema.json` describes
+every field, and `./tiles/build-trails.sh <area> --no-install` builds just the trail file so you
+can check it without changing your app.
 
 ## Checks
 

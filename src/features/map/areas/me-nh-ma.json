@@ -1,4 +1,5 @@
 {
+  "$schema": "./area.schema.json",
   "id": "me-nh-ma",
   "title": "Maine, New Hampshire & Massachusetts",
   "sources": ["maine", "new-hampshire", "massachusetts"],

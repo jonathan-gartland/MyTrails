@@ -1,15 +1,20 @@
 import type { LngLat, LngLatBounds } from '@maplibre/maplibre-react-native';
 
 import greaterPortland from '@/features/map/areas/greater-portland.json';
+import kingdomTrails from '@/features/map/areas/kingdom-trails.json';
 import meNhMa from '@/features/map/areas/me-nh-ma.json';
+import northConway from '@/features/map/areas/north-conway.json';
 
 /**
- * An area config in src/features/map/areas/. Trails come from `sources`
- * (Geofabrik extracts). With `circle`, trails are clipped to that circle and
+ * An area config in src/features/map/areas/. Trails come from `sources`:
+ * Geofabrik extracts, either a US state (`maine`) or a full Geofabrik path
+ * (`north-america/canada/nova-scotia`). With `circle`, trails are clipped to that circle and
  * the camera starts at its center; with `bbox`, whole sources are used.
  * See tiles/build-trails.sh.
  */
 export type AreaConfig = {
+  /** Editor validation: ./area.schema.json */
+  $schema?: string;
   id: string;
   title: string;
   sources: string[];
@@ -61,6 +66,8 @@ export function resolveArea(config: AreaConfig): Area {
 export const AREAS: Record<string, AreaConfig> = {
   'me-nh-ma': meNhMa as AreaConfig,
   'greater-portland': greaterPortland as AreaConfig,
+  'north-conway': northConway as AreaConfig,
+  'kingdom-trails': kingdomTrails as AreaConfig,
 };
 
 export const DEFAULT_AREA_ID = 'me-nh-ma';

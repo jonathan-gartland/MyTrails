@@ -1,4 +1,5 @@
 {
+  "$schema": "./area.schema.json",
   "id": "greater-portland",
   "title": "Greater Portland",
   "sources": ["maine"],

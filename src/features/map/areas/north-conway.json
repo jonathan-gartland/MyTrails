@@ -1,0 +1,10 @@
+{
+  "$schema": "./area.schema.json",
+  "id": "north-conway",
+  "title": "North Conway & Mount Washington Valley",
+  "sources": ["new-hampshire", "maine"],
+  "circle": { "center": [-71.1284, 44.0537], "radiusMiles": 15 },
+  "zoom": 10.35,
+  "followOnOpen": false,
+  "baseMaxZoom": 14
+}
