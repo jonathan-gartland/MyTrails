@@ -35,7 +35,14 @@ export function MapScreen() {
   const [bounds, setBounds] = React.useState<LngLatBounds | null>(null);
   const saveArea = useSaveArea();
   const router = useRouter();
-  const { cameraRef, tracking, setTracking, onZoomChange } = useMapCamera(hasLocation);
+  const {
+    cameraRef,
+    tracking,
+    trackUserLocation,
+    setTracking,
+    onTrackingChange,
+    onZoomChange,
+  } = useMapCamera(hasLocation);
 
   return (
     <View className="flex-1">
@@ -53,9 +60,9 @@ export function MapScreen() {
         <Camera
           ref={cameraRef}
           initialViewState={{ center: MAINE_CENTER, zoom: MAINE_ZOOM }}
-          trackUserLocation={hasLocation ? tracking ?? undefined : undefined}
+          trackUserLocation={trackUserLocation}
           onTrackUserLocationChange={event =>
-            setTracking(event.nativeEvent.trackUserLocation)}
+            onTrackingChange(event.nativeEvent.trackUserLocation)}
         />
         <TrailLayers />
         {hasLocation && <NativeUserLocation mode="heading" />}

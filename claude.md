@@ -83,3 +83,16 @@ bun run build:production:ios   # EAS production build
 - Xcode 27's clang can't compile fmt 11 (React Native 0.76.9+) as C++20;
   `plugins/with-ios-fmt-cxx17.js` builds that one pod as C++17.
 - Navigation imports come from `expo-router/react-navigation`, not `@react-navigation/native`.
+
+## Known local-environment issues (Android)
+
+- Build with JDK 17 (`JAVA_HOME=~/.sdkman/candidates/java/17.0.14-jbr bun run android`). IntelliJ's
+  bundled JBR has no `jlink`, and JDK 27's `jlink` can't process the Android 36 `core-for-system-modules.jar`.
+- React Native 0.86 needs NDK 27.1. A download interrupted by a full disk leaves a broken folder
+  ("did not have a source.properties file"); reinstall it with
+  `sdkmanager --install "ndk;27.1.12297006"`. A first Android build needs roughly 8 GB free.
+- `adb emu geo fix` may silently do nothing. Set the emulator GPS with a test provider instead:
+  `adb shell cmd location providers add-test-provider gps`, `... set-test-provider-enabled gps true`,
+  `... set-test-provider-location gps --location 44.3386,-68.2733`.
+- MapLibre Android stops GPS following on any camera command; `use-map-camera.ts` pauses and resumes
+  following around its one-time trail zoom so the "Follow my location" button doesn't appear.
