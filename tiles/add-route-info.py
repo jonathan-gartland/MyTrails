@@ -1,9 +1,12 @@
-"""Add route names and a bike flag to trail ways.
+"""Add route names and a bike flag to trail ways, and drop street footways.
 
 Many trail segments in OpenStreetMap have no name of their own but belong to
 a named route relation (a mountain-bike, bicycle or hiking route). This copies
 the route name onto unnamed member ways, so the map can label them, and marks
 ways that are meant for bikes.
+
+Footways that are part of streets (sidewalks, crossings, ...) or paved are
+dropped: in towns they would bury the real trails.
 
 Reads:
   trails.geojsonseq   trail LineStrings from `osmium export` (osm_id property)
@@ -26,6 +29,10 @@ from collections import defaultdict
 ROUTE_PRIORITY = {"mtb": 0, "bicycle": 1, "hiking": 2, "foot": 3}
 BIKE_ROUTES = {"mtb", "bicycle"}
 BIKE_ACCESS = {"designated", "yes", "permissive"}
+
+# footway=* values that mark a street feature rather than a trail.
+STREET_FOOTWAYS = {"sidewalk", "crossing", "access_aisle", "traffic_island", "link"}
+PAVED = {"concrete", "asphalt", "paved", "paving_stones", "sett", "concrete:plates"}
 
 OPL_ESCAPE = re.compile(r"%([0-9a-fA-F]+)%")
 
@@ -80,9 +87,15 @@ def is_bike_way(props, route_kinds):
     return any(key.startswith("mtb:scale") for key in props)
 
 
+def is_street_footway(props):
+    if props.get("highway") != "footway":
+        return False
+    return props.get("footway") in STREET_FOOTWAYS or props.get("surface") in PAVED
+
+
 def main(trails_path, routes_path, out_path):
     routes_of = load_routes(routes_path)
-    total = named_before = named_from_route = bike = 0
+    total = named_before = named_from_route = bike = dropped = 0
 
     with open(trails_path, encoding="utf-8") as src, open(
         out_path, "w", encoding="utf-8"
@@ -93,6 +106,9 @@ def main(trails_path, routes_path, out_path):
                 continue
             feature = json.loads(line)
             props = feature.setdefault("properties", {})
+            if is_street_footway(props):
+                dropped += 1
+                continue
             routes = sorted(set(routes_of.get(props.get("osm_id"), [])))
             total += 1
 
@@ -120,7 +136,7 @@ def main(trails_path, routes_path, out_path):
     print(
         f"{total} trail ways: {named_before} named in OSM, "
         f"{named_from_route} named from routes ({named / max(total, 1):.0%} named), "
-        f"{bike} for bikes"
+        f"{bike} for bikes; dropped {dropped} street footways"
     )
 
 
