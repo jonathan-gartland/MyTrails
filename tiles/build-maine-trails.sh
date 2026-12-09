@@ -43,7 +43,10 @@ echo "==> Adding route names and bike flags"
 osmium tags-filter "$PBF" r/route=mtb,bicycle,hiking,foot -R \
   --overwrite -o build/routes.osm.pbf
 osmium cat build/routes.osm.pbf -f opl --overwrite -o build/routes.opl
-python3 -I add-route-info.py build/trails.geojsonseq build/routes.opl build/trails-named.geojsonseq
+# Local trail names (gitignored), collected with import-trail-names.py.
+LOCAL_NAMES=local/trail-names.csv
+python3 -I add-route-info.py build/trails.geojsonseq build/routes.opl build/trails-named.geojsonseq \
+  $([[ -f "$LOCAL_NAMES" ]] && echo "$LOCAL_NAMES")
 
 echo "==> Finding junctions"
 python3 -I find-junctions.py build/trails-named.geojsonseq build/junctions.geojsonseq

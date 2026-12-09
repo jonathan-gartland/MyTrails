@@ -27,3 +27,6 @@ expo-env.d.ts
 # @end expo-cli
 # Tile pipeline downloads and outputs
 tiles/build/
+
+# Locally collected trail names and the GPX files they came from
+tiles/local/
