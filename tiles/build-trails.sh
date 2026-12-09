@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
-# Build assets/maps/trails.pmtiles from OpenStreetMap data for the states in REGIONS.
+# Build assets/maps/trails.pmtiles from OpenStreetMap data for one map area.
+#
+# Usage: ./tiles/build-trails.sh [area]     (default: me-nh-ma)
+#
+# Areas are configs in src/features/map/areas/<area>.json: the Geofabrik
+# extracts to use (sources) and, optionally, a circle to clip trails to. The
+# script also writes EXPO_PUBLIC_AREA=<area> to .env.local so the app is
+# built for the same area; restart the dev server with -c after switching.
 # The app bundles that file, so run this before `bun run ios/android` or an EAS build.
 #
 # Requires: curl, osmium-tool, tippecanoe, python3
@@ -19,12 +26,19 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build
 
-# Geofabrik US state extracts. Keep src/features/map/constants.ts REGION_BOUNDS in step.
-REGIONS=(maine new-hampshire massachusetts)
+AREA="${1:-me-nh-ma}"
+AREA_CONFIG="../src/features/map/areas/$AREA.json"
+if [[ ! -f "$AREA_CONFIG" ]]; then
+  echo "Unknown area '$AREA'. Areas:" $(ls ../src/features/map/areas | sed 's/\.json$//') >&2
+  exit 1
+fi
+AREA_POLYGON="build/area-$AREA.geojson"
+eval "$(python3 -I area-config.py "$AREA_CONFIG" "$AREA_POLYGON")"
+echo "==> Area: $TITLE ($AREA)"
 
 trail_parts=()
 route_parts=()
-for region in "${REGIONS[@]}"; do
+for region in "${SOURCES[@]}"; do
   pbf="build/$region-latest.osm.pbf"
   url="https://download.geofabrik.de/north-america/us/$region-latest.osm.pbf"
   echo "==> Downloading $region extract (skipped if unchanged)"
@@ -48,6 +62,14 @@ echo "==> Merging states"
 osmium merge "${trail_parts[@]}" --overwrite -o build/trails.osm.pbf
 osmium merge "${route_parts[@]}" --overwrite -o build/routes.osm.pbf
 
+if [[ "$CLIP" == 1 ]]; then
+  # "smart" keeps whole ways that cross the circle, so trails aren't cut mid-way.
+  echo "==> Clipping trails to the area"
+  osmium extract -p "$AREA_POLYGON" --strategy smart \
+    build/trails.osm.pbf --overwrite -o build/trails-area.osm.pbf
+  mv build/trails-area.osm.pbf build/trails.osm.pbf
+fi
+
 echo "==> Exporting trail lines"
 osmium export build/trails.osm.pbf \
   -c export-config.json \
@@ -67,7 +89,7 @@ python3 -I find-junctions.py build/trails-named.geojsonseq build/junctions.geojs
 echo "==> Building PMTiles"
 tippecanoe \
   -o build/trails.pmtiles --force \
-  -n "Trails (ME, NH, MA)" \
+  -n "Trails: $TITLE" \
   -A '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' \
   -Z 8 -z 14 \
   -P \
@@ -81,3 +103,11 @@ mkdir -p ../assets/maps
 cp build/trails.pmtiles ../assets/maps/trails.pmtiles
 
 ls -lh ../assets/maps/trails.pmtiles
+
+echo "==> Setting EXPO_PUBLIC_AREA=$AREA in .env.local"
+ENV_LOCAL=../.env.local
+touch "$ENV_LOCAL"
+grep -v '^EXPO_PUBLIC_AREA=' "$ENV_LOCAL" > "$ENV_LOCAL.tmp" || true
+echo "EXPO_PUBLIC_AREA=$AREA" >> "$ENV_LOCAL.tmp"
+mv "$ENV_LOCAL.tmp" "$ENV_LOCAL"
+echo "Restart the dev server with a clean cache (npx expo start --dev-client -c) to use this area."

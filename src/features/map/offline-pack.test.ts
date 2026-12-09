@@ -38,10 +38,20 @@ function status(overrides: Partial<OfflinePackStatus> = {}): OfflinePackStatus {
   };
 }
 
-function fakePack(id: string, version: number, packStatus: OfflinePackStatus) {
+// A base pack for the current area and version unless `metadata` says otherwise.
+function fakePack(
+  id: string,
+  packStatus: OfflinePackStatus,
+  metadata: Record<string, unknown> = {},
+) {
   return {
     id,
-    metadata: { name: BASE_PACK.name, version },
+    metadata: {
+      name: BASE_PACK.name,
+      version: BASE_PACK.version,
+      area: BASE_PACK.area,
+      ...metadata,
+    },
     bounds: REGION_BOUNDS,
     status: jest.fn().mockResolvedValue(packStatus),
     resume: jest.fn().mockResolvedValue(undefined),
@@ -68,7 +78,11 @@ describe('ensureBasePack', () => {
         bounds: REGION_BOUNDS,
         minZoom: BASE_PACK.minZoom,
         maxZoom: BASE_PACK.maxZoom,
-        metadata: { name: BASE_PACK.name, version: BASE_PACK.version },
+        metadata: {
+          name: BASE_PACK.name,
+          version: BASE_PACK.version,
+          area: BASE_PACK.area,
+        },
       },
       l.onProgress,
       l.onError,
@@ -76,7 +90,7 @@ describe('ensureBasePack', () => {
   });
 
   it('resumes an unfinished pack instead of creating a new one', async () => {
-    const pack = fakePack('current', BASE_PACK.version, status());
+    const pack = fakePack('current', status());
     manager.getPacks.mockResolvedValue([pack as never]);
     const l = listeners();
 
@@ -90,7 +104,7 @@ describe('ensureBasePack', () => {
 
   it('reports a finished pack without resuming it', async () => {
     const done = status({ state: 'complete', percentage: 100 });
-    const pack = fakePack('current', BASE_PACK.version, done);
+    const pack = fakePack('current', done);
     manager.getPacks.mockResolvedValue([pack as never]);
     const l = listeners();
 
@@ -101,13 +115,32 @@ describe('ensureBasePack', () => {
   });
 
   it('replaces packs from an older version', async () => {
-    const old = fakePack('old', BASE_PACK.version - 1, status());
+    const old = fakePack('old', status(), { version: BASE_PACK.version - 1 });
     manager.getPacks.mockResolvedValue([old as never]);
 
     await ensureBasePack(listeners());
 
     expect(manager.deletePack).toHaveBeenCalledWith('old');
     expect(manager.createPack).toHaveBeenCalled();
+  });
+
+  it('replaces a pack built for another area', async () => {
+    const other = fakePack('other', status(), { area: 'somewhere-else' });
+    manager.getPacks.mockResolvedValue([other as never]);
+
+    await ensureBasePack(listeners());
+
+    expect(manager.deletePack).toHaveBeenCalledWith('other');
+    expect(manager.createPack).toHaveBeenCalled();
+  });
+
+  it('deletes the Maine-only pack from earlier versions', async () => {
+    const legacy = fakePack('legacy', status(), { name: 'maine-base', version: 2, area: undefined });
+    manager.getPacks.mockResolvedValue([legacy as never]);
+
+    await ensureBasePack(listeners());
+
+    expect(manager.deletePack).toHaveBeenCalledWith('legacy');
   });
 });
 
@@ -161,7 +194,7 @@ describe('listSavedAreas', () => {
       bounds: REGION_BOUNDS,
       status: jest.fn().mockResolvedValue(done),
     });
-    const base = fakePack('base', BASE_PACK.version, done);
+    const base = fakePack('base', done);
     manager.getPacks.mockResolvedValue([
       area('older', '2026-12-01T10:00:00.000Z'),
       base,

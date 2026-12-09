@@ -30,7 +30,7 @@ Root Files:
 
 **Essential Commands:**
 ```bash
-./tiles/build-trails.sh       # Build assets/maps/trails.pmtiles for ME, NH, MA (required before bundling; gitignored)
+./tiles/build-trails.sh [area] # Build assets/maps/trails.pmtiles for an area (default me-nh-ma; required before bundling; gitignored)
 bun run start          # Start dev server
 bun run ios/android    # Run on platform
 bun run lint           # ESLint check
@@ -54,7 +54,17 @@ bun run build:production:ios   # EAS production build
 - **Styling**: NativeWind/Tailwind classes (see `src/components/ui/button.tsx`)
 - **Imports**: Always use `@/` prefix, never relative imports (`@assets/` for files in `assets/`)
 - **Trail map**: Offline trails come from the bundled PMTiles (`src/features/map/use-trails-tiles-url.ts`) and are styled in `src/features/map/trail-layers.tsx` (layers: `trails`, `junctions`). `tiles/add-route-info.py` names unnamed ways from OSM route relations and sets `bike=1` on ways meant for bikes, which are drawn green with bold labels. Extra names: put GPX files in `tiles/local/gpx/`, run `python3 -I tiles/import-trail-names.py tiles/local/gpx tiles/build/trails-named.geojsonseq tiles/local/trail-names.csv`, then rebuild; the CSV (`osm_id,name,osm_name,source`) is kept and edited locally (gitignored) and only fills unnamed ways. To find a way's `osm_id`, long-press a trail on the map (`trail-info.tsx`, `trail-picker.ts`): it shows the id and can share a ready CSV row If you add files to `.gitignore`, mirror them in `.easignore`
-- **Offline base map**: `src/features/map/offline-pack.ts` downloads a MapLibre offline pack for the covered states (`REGION_BOUNDS`) (style, sprites, glyphs, base tiles z0–11). Bump `BASE_PACK.version` when changing the style URL, zoom range or region; add a state by adding it to `REGIONS` in `tiles/build-trails.sh` and widening `REGION_BOUNDS`; keep trail-layer `text-font` values to fonts the base style uses (Noto Sans Regular/Bold), or their glyphs won't be saved offline. "Save this area" creates extra packs (`AREA_PACK`: z12–14, max 2,000 tiles) for full-detail base map; the Saved areas screen (`src/app/saved-areas.tsx`) lists, shows (via the `useMapFocus` store), and deletes them
+- **Offline base map**: `src/features/map/offline-pack.ts` downloads a MapLibre offline pack for the covered states (`REGION_BOUNDS`) (style, sprites, glyphs, base tiles z0–11). Bump `BASE_PACK.version` when changing the style URL, zoom range or region; areas are configs in `src/features/map/areas/` (see **Map areas**); keep trail-layer `text-font` values to fonts the base style uses (Noto Sans Regular/Bold), or their glyphs won't be saved offline. "Save this area" creates extra packs (`AREA_PACK`: z12–14, max 2,000 tiles) for full-detail base map; the Saved areas screen (`src/app/saved-areas.tsx`) lists, shows (via the `useMapFocus` store), and deletes them
+
+## How: Map areas
+
+Each build is for one map area, a JSON config in `src/features/map/areas/` (registered in `src/features/map/area.ts`):
+
+- `sources`: Geofabrik US extracts to read (`maine`, `new-hampshire`, `vermont`, ...).
+- `circle` (`center` [lon, lat], `radiusMiles`): trails are clipped to the circle (whole ways crossing the edge are kept) and the camera starts at its center. Or `bbox` + `center` to use whole sources.
+- `zoom`: starting zoom before a GPS fix. `baseMaxZoom`: base map saved offline; 14 is full detail and hides "Save this area".
+
+`./tiles/build-trails.sh greater-portland` builds that area's trails and writes `EXPO_PUBLIC_AREA=greater-portland` to `.env.local` (gitignored, but uploaded to EAS) so the app matches; restart the dev server with `-c`. With no `.env.local`, the app uses `me-nh-ma`. The base offline pack is tagged with the area, so switching areas replaces it.
 
 ## How: Essential Rules
 
