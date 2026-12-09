@@ -27,7 +27,7 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: Env.EXPO_PUBLIC_NAME,
-  description: `${Env.EXPO_PUBLIC_NAME} Mobile App`,
+  description: 'Offline trail maps for mountain biking in Maine, New Hampshire and Massachusetts',
   scheme: Env.EXPO_PUBLIC_SCHEME,
   slug: 'mytrails',
   version: Env.EXPO_PUBLIC_VERSION.toString(),
@@ -51,7 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#2E3C4B',
+      backgroundColor: '#166534',
     },
     package: Env.EXPO_PUBLIC_PACKAGE,
   },
@@ -63,9 +63,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#2E3C4B',
+        backgroundColor: '#166534',
         image: './assets/splash-icon.png',
-        imageWidth: 150,
+        imageWidth: 200,
       },
     ],
     [
