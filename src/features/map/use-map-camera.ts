@@ -7,8 +7,8 @@ import { LocationManager } from '@maplibre/maplibre-react-native';
 import * as React from 'react';
 
 import {
-  MAINE_ZOOM,
   MIN_FOLLOW_ZOOM,
+  REGION_ZOOM,
   TRAIL_ZOOM,
 } from '@/features/map/constants';
 import { useMapFocus } from '@/features/map/use-map-focus';
@@ -38,7 +38,7 @@ function useHasGpsFix(hasLocation: boolean) {
  */
 export function useMapCamera(hasLocation: boolean) {
   const cameraRef = React.useRef<CameraRef>(null);
-  const zoomRef = React.useRef(MAINE_ZOOM);
+  const zoomRef = React.useRef(REGION_ZOOM);
   const [tracking, setTracking] = React.useState<TrackUserLocation | null>(
     'heading',
   );

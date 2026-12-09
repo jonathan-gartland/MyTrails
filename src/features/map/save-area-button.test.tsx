@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 // About a trail system's worth of map at zoom 13: well under the tile limit.
 const SMALL: LngLatBounds = [-70.3, 43.6, -70.2, 43.7];
-// All of Maine: far over the limit at zoom 12-14.
+// All of Maine (still far over the limit for one area): far over the limit at zoom 12-14.
 const LARGE: LngLatBounds = [-71.16, 42.97, -66.9, 47.46];
 
 describe('saveAreaButton', () => {

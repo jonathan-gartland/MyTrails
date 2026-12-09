@@ -12,9 +12,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, FocusAwareStatusBar, Text, View } from '@/components/ui';
 import {
-  MAINE_CENTER,
-  MAINE_ZOOM,
   MAP_STYLE_URL,
+  REGION_CENTER,
+  REGION_ZOOM,
 } from '@/features/map/constants';
 import { OfflineStatus } from '@/features/map/offline-status';
 import { SaveAreaButton } from '@/features/map/save-area-button';
@@ -65,7 +65,7 @@ export function MapScreen() {
       >
         <Camera
           ref={cameraRef}
-          initialViewState={{ center: MAINE_CENTER, zoom: MAINE_ZOOM }}
+          initialViewState={{ center: REGION_CENTER, zoom: REGION_ZOOM }}
           trackUserLocation={trackUserLocation}
           onTrackUserLocationChange={event =>
             onTrackingChange(event.nativeEvent.trackUserLocation)}

@@ -7,17 +7,18 @@ import type {
 } from '@maplibre/maplibre-react-native';
 import { OfflineManager } from '@maplibre/maplibre-react-native';
 
-import { MAINE_BOUNDS, MAP_STYLE_URL } from '@/features/map/constants';
+import { MAP_STYLE_URL, REGION_BOUNDS } from '@/features/map/constants';
 
 /**
- * Statewide base pack: style, sprites, and font glyphs (so trail names and
- * one-way arrows render offline) plus base map tiles up to zoom 11
- * (~2,600 tiles). Bump `version` when the style or zoom range changes so
- * installed apps replace their old pack.
+ * Base pack for the covered states: style, sprites, and font glyphs (so trail
+ * names and one-way arrows render offline) plus base map tiles up to zoom 11
+ * (~2,700 tiles). Bump `version` when the style, zoom range or region changes
+ * so installed apps replace their old pack. (The name predates NH and MA; it
+ * stays so version 1 Maine-only packs are found and deleted.)
  */
 export const BASE_PACK = {
   name: 'maine-base',
-  version: 1,
+  version: 2,
   minZoom: 0,
   maxZoom: 11,
 } as const;
@@ -67,7 +68,7 @@ export async function ensureBasePack({
   return OfflineManager.createPack(
     {
       mapStyle: MAP_STYLE_URL,
-      bounds: MAINE_BOUNDS,
+      bounds: REGION_BOUNDS,
       minZoom: BASE_PACK.minZoom,
       maxZoom: BASE_PACK.maxZoom,
       metadata: { name: BASE_PACK.name, version: BASE_PACK.version },

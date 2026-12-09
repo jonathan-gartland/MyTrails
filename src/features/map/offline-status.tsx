@@ -28,7 +28,7 @@ export function OfflineStatus({ area }: { area: SaveAreaState }) {
 
   const messages: string[] = [];
   if (pack.status === 'downloading') {
-    messages.push(`Saving Maine map for offline use · ${pack.percentage}%`);
+    messages.push(`Saving base map for offline use · ${pack.percentage}%`);
   }
   else if (pack.status === 'error') {
     messages.push('Offline map download paused. It will continue when you\'re online.');
