@@ -116,7 +116,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@maplibre/maplibre-react-native',
     'expo-router',
     ['app-icon-badge', appIconBadgeConfig],
-    'expo-image',
     'expo-status-bar',
     [
       'expo-build-properties',
