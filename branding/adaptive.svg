@@ -1,18 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  
-  <g transform="translate(512 490) scale(0.72) translate(-512 -512)">
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Tabler Icons "mountain" (MIT) -->
-      <g transform="translate(152 40) scale(30)" stroke="#86d0a0" stroke-width="1.1">
-        <path d="M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612" />
-        <path d="M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2" />
-      </g>
-      <!-- gap around the rider, in the background color -->
-      <g transform="translate(296 470) scale(18)" stroke="#166534" stroke-width="4.2">
+  <defs>
+    <!-- Cut a gap in the mountain around the rider (transparent, so it matches any background). -->
+    <mask id="rider-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g transform="translate(296 470) scale(18)" fill="none" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
         <path d="M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
         <path d="M12 19v-4l-3 -3l5 -4l2 3h3" />
         <path d="M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+      </g>
+    </mask>
+  </defs>
+  
+  <g transform="translate(512 490) scale(0.72) translate(-512 -512)">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Tabler Icons "mountain" (MIT) -->
+      <g mask="url(#rider-gap)">
+      <g transform="translate(152 40) scale(30)" stroke="#86d0a0" stroke-width="1.1">
+        <path d="M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612" />
+        <path d="M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2" />
+      </g>
       </g>
       <!-- Tabler Icons "bike" (MIT) -->
       <g transform="translate(296 470) scale(18)" stroke="#ffffff" stroke-width="1.6">

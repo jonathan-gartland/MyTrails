@@ -10,8 +10,8 @@ and `assets/favicon.png`: a mountain with a rider in front, white and light gree
 | `adaptive.svg` | `adaptive-icon.png` (1024) | Transparent, shrunk into Android's safe zone; its background `#166534` is set in `app.config.ts` |
 | `splash.svg` | `splash-icon.png` (1024) | Transparent, shown on `#166534` (`expo-splash-screen` in `app.config.ts`) |
 
-The dark green stroke behind the rider cuts a gap in the mountain outline, so it has to match
-the background color. Change them together.
+A mask (`rider-gap`) cuts a transparent gap in the mountain outline around the rider, so the
+art works on any background color.
 
 These files live outside `assets/` because everything in `assets/` is bundled into the app.
 
