@@ -62,7 +62,7 @@ Each build is for one map area, a JSON config in `src/features/map/areas/` (regi
 
 - `sources`: Geofabrik US extracts to read (`maine`, `new-hampshire`, `vermont`, ...).
 - `circle` (`center` [lon, lat], `radiusMiles`): trails are clipped to the circle (whole ways crossing the edge are kept) and the camera starts at its center. Or `bbox` + `center` to use whole sources.
-- `zoom`: starting zoom before a GPS fix. `baseMaxZoom`: base map saved offline; 14 is full detail and hides "Save this area".
+- `zoom`: opening zoom. `followOnOpen: false` opens on the whole area instead of following GPS ("Follow my location" starts it; iOS zooms to street level whenever following starts). `baseMaxZoom`: base map saved offline; 14 is full detail and hides "Save this area".
 
 `./tiles/build-trails.sh greater-portland` builds that area's trails and writes `EXPO_PUBLIC_AREA=greater-portland` to `.env.local` (gitignored, but uploaded to EAS) so the app matches; restart the dev server with `-c`. With no `.env.local`, the app uses `me-nh-ma`. The base offline pack is tagged with the area, so switching areas replaces it.
 
