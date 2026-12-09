@@ -1,9 +1,12 @@
 {
-  "attributes": { "id": "osm_id" },
+  "attributes": {
+    "id": "osm_id"
+  },
   "linear_tags": true,
   "area_tags": false,
   "include_tags": [
     "highway",
+    "footway",
     "name",
     "ref",
     "bicycle",

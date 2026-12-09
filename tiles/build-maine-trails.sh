@@ -6,9 +6,10 @@
 #   brew install osmium-tool tippecanoe
 #
 # Layers:
-#   trails     highway=path|track|cycleway lines with name, mtb:scale, oneway:bicycle, ...
+#   trails     highway=path|track|cycleway|footway|bridleway lines with name, mtb:scale, oneway:bicycle, ...
 #              plus routes (names of OSM route relations the way is in), bike=1 for
-#              ways meant for bikes, and name_from=route when the name came from a route
+#              ways meant for bikes, and name_from=route when the name came from a route.
+#              Sidewalks, crossings and paved footways are dropped (town streets, not trails).
 #   junctions  points where 2+ trail ways meet (z13+), with the trail names there
 #
 # Map data (c) OpenStreetMap contributors, ODbL.
@@ -29,7 +30,7 @@ else
 fi
 
 echo "==> Filtering to bikeable trails"
-osmium tags-filter "$PBF" w/highway=path,track,cycleway \
+osmium tags-filter "$PBF" w/highway=path,track,cycleway,footway,bridleway \
   --overwrite -o build/trails.osm.pbf
 
 echo "==> Exporting trail lines"
