@@ -1,0 +1,10 @@
+{
+  "$schema": "./area.schema.json",
+  "id": "kingdom-trails",
+  "title": "Kingdom Trails (East Burke, VT)",
+  "sources": ["vermont"],
+  "circle": { "center": [-71.9476, 44.5895], "radiusMiles": 10 },
+  "zoom": 10.95,
+  "followOnOpen": false,
+  "baseMaxZoom": 14
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MyTrails map area",
+  "description": "One area the app can be built for. Build it with ./tiles/build-trails.sh <id>.",
+  "type": "object",
+  "required": ["id", "title", "sources", "zoom", "baseMaxZoom"],
+  "oneOf": [{ "required": ["circle"] }, { "required": ["bbox"] }],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "description": "Lowercase id, the same as the file name without .json.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "title": { "description": "Name shown to people.", "type": "string" },
+    "sources": {
+      "description": "Geofabrik extracts to read: a US state (\"maine\") or a full Geofabrik path (\"north-america/canada/nova-scotia\"). List every state or province the area touches.",
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "circle": {
+      "description": "Clip trails to this circle; the map opens at its center. Trails crossing the edge are kept whole.",
+      "type": "object",
+      "required": ["center", "radiusMiles"],
+      "additionalProperties": false,
+      "properties": {
+        "center": { "$ref": "#/$defs/lngLat" },
+        "radiusMiles": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+      }
+    },
+    "bbox": {
+      "description": "Use whole sources; the base offline map covers this box [west, south, east, north].",
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "center": {
+      "description": "Opening center for a bbox area (defaults to the middle of the box).",
+      "$ref": "#/$defs/lngLat"
+    },
+    "zoom": {
+      "description": "Opening zoom. About 10 shows an 18-mile circle on an iPad.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 18
+    },
+    "followOnOpen": {
+      "description": "Follow GPS when the app opens (default true). With false the app opens on the whole area.",
+      "type": "boolean"
+    },
+    "baseMaxZoom": {
+      "description": "Highest zoom of the base map saved offline. 14 is full detail and hides \"Save this area\"; keep the area to a few thousand tiles at that zoom.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 14
+    }
+  },
+  "$defs": {
+    "lngLat": {
+      "description": "[longitude, latitude]",
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}

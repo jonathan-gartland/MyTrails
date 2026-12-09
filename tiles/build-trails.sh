@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Build assets/maps/trails.pmtiles from OpenStreetMap data for one map area.
 #
-# Usage: ./tiles/build-trails.sh [area]     (default: me-nh-ma)
+# Usage: ./tiles/build-trails.sh [area] [--no-install]     (default area: me-nh-ma)
+#
+# --no-install only builds tiles/build/trails-<area>.pmtiles, leaving the app's
+# bundled tiles and .env.local alone (for checking an area or publishing it).
 #
 # Areas are configs in src/features/map/areas/<area>.json: the Geofabrik
 # extracts to use (sources) and, optionally, a circle to clip trails to. The
@@ -26,7 +29,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build
 
-AREA="${1:-me-nh-ma}"
+AREA=me-nh-ma
+INSTALL=1
+for arg in "$@"; do
+  case "$arg" in
+    --no-install) INSTALL=0 ;;
+    -*) echo "Unknown option $arg" >&2; exit 1 ;;
+    *) AREA="$arg" ;;
+  esac
+done
 AREA_CONFIG="../src/features/map/areas/$AREA.json"
 if [[ ! -f "$AREA_CONFIG" ]]; then
   echo "Unknown area '$AREA'. Areas:" $(ls ../src/features/map/areas | sed 's/\.json$//') >&2
@@ -38,9 +49,10 @@ echo "==> Area: $TITLE ($AREA)"
 
 trail_parts=()
 route_parts=()
-for region in "${SOURCES[@]}"; do
+for source in "${SOURCES[@]}"; do
+  region="${source##*/}"
   pbf="build/$region-latest.osm.pbf"
-  url="https://download.geofabrik.de/north-america/us/$region-latest.osm.pbf"
+  url="https://download.geofabrik.de/$source-latest.osm.pbf"
   echo "==> Downloading $region extract (skipped if unchanged)"
   if [[ -f "$pbf" ]]; then
     curl -fL --progress-bar -z "$pbf" -o "$pbf" "$url"
@@ -88,7 +100,7 @@ python3 -I find-junctions.py build/trails-named.geojsonseq build/junctions.geojs
 
 echo "==> Building PMTiles"
 tippecanoe \
-  -o build/trails.pmtiles --force \
+  -o "build/trails-$AREA.pmtiles" --force \
   -n "Trails: $TITLE" \
   -A '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' \
   -Z 8 -z 14 \
@@ -98,9 +110,15 @@ tippecanoe \
   -L trails:build/trails-named.geojsonseq \
   -L junctions:build/junctions.geojsonseq
 
+if [[ "$INSTALL" == 0 ]]; then
+  ls -lh "build/trails-$AREA.pmtiles"
+  echo "Built tiles/build/trails-$AREA.pmtiles (not installed into the app)."
+  exit 0
+fi
+
 echo "==> Copying into the app bundle"
 mkdir -p ../assets/maps
-cp build/trails.pmtiles ../assets/maps/trails.pmtiles
+cp "build/trails-$AREA.pmtiles" ../assets/maps/trails.pmtiles
 
 ls -lh ../assets/maps/trails.pmtiles
 

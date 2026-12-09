@@ -1,6 +1,6 @@
 """Read an area config for build-trails.sh.
 
-Prints shell assignments (SOURCES, CLIP, TITLE) for `eval`, and when the area
+Prints shell assignments (SOURCES as Geofabrik paths, CLIP, TITLE) for `eval`, and when the area
 has a circle, writes that circle as a GeoJSON polygon for `osmium extract -p`.
 
 Usage: python3 -I area-config.py src/features/map/areas/<id>.json out-polygon.geojson
@@ -43,7 +43,9 @@ def main(config_path, polygon_path):
         with open(polygon_path, "w", encoding="utf-8") as out:
             json.dump(circle_polygon(circle["center"], circle["radiusMiles"]), out)
 
-    print("SOURCES=(" + " ".join(shlex.quote(s) for s in area["sources"]) + ")")
+    # A bare name is a US state; anything with a slash is a full Geofabrik path.
+    paths = [s if "/" in s else f"north-america/us/{s}" for s in area["sources"]]
+    print("SOURCES=(" + " ".join(shlex.quote(p) for p in paths) + ")")
     print(f"CLIP={1 if circle else 0}")
     print(f"TITLE={shlex.quote(area['title'])}")
 
