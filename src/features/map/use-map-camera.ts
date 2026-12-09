@@ -6,6 +6,7 @@ import type {
 import { LocationManager } from '@maplibre/maplibre-react-native';
 import * as React from 'react';
 
+import { AREA } from '@/features/map/area';
 import {
   MIN_FOLLOW_ZOOM,
   REGION_ZOOM,
@@ -33,34 +34,17 @@ function useHasGpsFix(hasLocation: boolean) {
 }
 
 /**
- * Camera behavior for the map: GPS following, zooming to trail level when
- * following starts, and flying to areas picked on the saved areas screen.
+ * An area picked on the saved areas screen: stop following GPS so tracking
+ * doesn't pull the camera back, then fly there once tracking is off.
  */
-export function useMapCamera(hasLocation: boolean) {
-  const cameraRef = React.useRef<CameraRef>(null);
-  const zoomRef = React.useRef(REGION_ZOOM);
-  const [tracking, setTracking] = React.useState<TrackUserLocation | null>(
-    'heading',
-  );
-
-  // Zoom to trail level once when following starts, then leave zoom to the
-  // user. (A controlled zoom prop would snap every pinch-out back.) The zoom
-  // runs on the first region change after a GPS fix: camera commands sent
-  // before the native map has loaded are ignored, and without a fix the
-  // camera isn't on the user yet (a cold start, or Android's map loading first).
-  const wantsTrailZoom = React.useRef(false);
-  React.useEffect(() => {
-    wantsTrailZoom.current = hasLocation && tracking !== null;
-  }, [hasLocation, tracking]);
-
-  const hasFix = useHasGpsFix(hasLocation);
-  const trailZoomEndsAt = React.useRef(0);
-
+function useSavedAreaFocus(
+  cameraRef: React.RefObject<CameraRef | null>,
+  tracking: TrackUserLocation | null,
+  setTracking: (mode: TrackUserLocation | null) => void,
+) {
   const pendingFocus = React.useRef<LngLatBounds | null>(null);
   const [focusRequest, setFocusRequest] = React.useState(0);
 
-  // An area picked on the saved areas screen: stop following GPS so tracking
-  // doesn't pull the camera back, then fly there once tracking is off.
   React.useEffect(
     () =>
       useMapFocus.subscribe(({ bounds: target, clear }) => {
@@ -72,7 +56,7 @@ export function useMapCamera(hasLocation: boolean) {
         setTracking(null);
         setFocusRequest(n => n + 1);
       }),
-    [],
+    [setTracking],
   );
 
   React.useEffect(() => {
@@ -81,13 +65,51 @@ export function useMapCamera(hasLocation: boolean) {
       pendingFocus.current = null;
       cameraRef.current?.fitBounds(target, { duration: 800, easing: 'fly' });
     }
-  }, [tracking, focusRequest]);
+  }, [cameraRef, tracking, focusRequest]);
+}
+
+/**
+ * Camera behavior for the map: GPS following, zooming to trail level when
+ * following starts, and flying to areas picked on the saved areas screen.
+ */
+export function useMapCamera(hasLocation: boolean) {
+  const cameraRef = React.useRef<CameraRef>(null);
+  const zoomRef = React.useRef(REGION_ZOOM);
+  // Areas with followOnOpen: false open on the whole area instead; the
+  // "Follow my location" button starts following.
+  const [tracking, setTracking] = React.useState<TrackUserLocation | null>(
+    AREA.followOnOpen === false ? null : 'heading',
+  );
+
+  // Zoom to trail level once when following starts, then leave zoom to the
+  // user. (A controlled zoom prop would snap every pinch-out back.) The zoom
+  // runs on the first region change after a GPS fix: camera commands sent
+  // before the native map has loaded are ignored, and without a fix the
+  // camera isn't on the user yet (a cold start, or Android's map loading first).
+  const wantsTrailZoom = React.useRef(false);
+  // Until the trail zoom for this round of following has run (or wasn't
+  // needed), a stop in following was caused by the app, not the user: on a
+  // device the opening camera move can cancel following before the first GPS
+  // fix arrives.
+  const followZoomDone = React.useRef(true);
+  React.useEffect(() => {
+    wantsTrailZoom.current = hasLocation && tracking !== null;
+    if (wantsTrailZoom.current) {
+      followZoomDone.current = false;
+    }
+  }, [hasLocation, tracking]);
+
+  const hasFix = useHasGpsFix(hasLocation);
+  const trailZoomEndsAt = React.useRef(0);
+
+  useSavedAreaFocus(cameraRef, tracking, setTracking);
 
   /** Call from the map's onRegionDidChange with the new zoom. */
   const onZoomChange = React.useCallback((zoom: number) => {
     zoomRef.current = zoom;
     if (wantsTrailZoom.current && hasFix.current) {
       wantsTrailZoom.current = false;
+      followZoomDone.current = true;
       if (zoom < MIN_FOLLOW_ZOOM) {
         trailZoomEndsAt.current = Date.now() + TRAIL_ZOOM_MS + 400;
         cameraRef.current?.zoomTo(TRAIL_ZOOM, { duration: TRAIL_ZOOM_MS });
@@ -95,9 +117,10 @@ export function useMapCamera(hasLocation: boolean) {
     }
   }, [hasFix]);
 
-  // Android stops following on any camera command, including the trail zoom.
-  // Pause following for the zoom instead of dropping it, then resume, so the
-  // "Follow my location" button doesn't appear for a zoom the app made.
+  // Following stops on camera moves the app makes: on Android any camera
+  // command (including the trail zoom), and on a device the opening view
+  // before the first GPS fix. Pause following instead of dropping it, then
+  // resume, so the "Follow my location" button doesn't appear for those.
   const [paused, setPaused] = React.useState(false);
   const pausedRef = React.useRef(false);
   React.useEffect(() => {
@@ -111,7 +134,8 @@ export function useMapCamera(hasLocation: boolean) {
 
   /** Call from the camera's onTrackUserLocationChange. */
   const onTrackingChange = React.useCallback((mode: TrackUserLocation | null) => {
-    if (mode === null && Date.now() < trailZoomEndsAt.current) {
+    const appCaused = Date.now() < trailZoomEndsAt.current || !followZoomDone.current;
+    if (mode === null && appCaused) {
       trailZoomEndsAt.current = 0;
       pausedRef.current = true;
       setPaused(true);

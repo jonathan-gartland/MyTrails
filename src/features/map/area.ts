@@ -18,6 +18,11 @@ export type AreaConfig = {
   center?: LngLat;
   zoom: number;
   /**
+   * Follow GPS as soon as the app opens (the default). With false, the app
+   * opens on the whole area at `zoom`; "Follow my location" starts following.
+   */
+  followOnOpen?: boolean;
+  /**
    * Highest zoom of the base map saved for offline use. Small areas use 14
    * (full detail), which makes "Save this area" unnecessary.
    */

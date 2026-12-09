@@ -3,6 +3,7 @@
   "title": "Greater Portland",
   "sources": ["maine"],
   "circle": { "center": [-70.241, 43.6625], "radiusMiles": 18 },
-  "zoom": 9.5,
+  "zoom": 10.1,
+  "followOnOpen": false,
   "baseMaxZoom": 14
 }
