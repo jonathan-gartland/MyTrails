@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build assets/maps/maine-trails.pmtiles from OpenStreetMap data.
+# Build assets/maps/trails.pmtiles from OpenStreetMap data for the states in REGIONS.
 # The app bundles that file, so run this before `bun run ios/android` or an EAS build.
 #
 # Requires: curl, osmium-tool, tippecanoe, python3
@@ -19,19 +19,34 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build
 
-PBF_URL="https://download.geofabrik.de/north-america/us/maine-latest.osm.pbf"
-PBF=build/maine-latest.osm.pbf
+# Geofabrik US state extracts. Keep src/features/map/constants.ts REGION_BOUNDS in step.
+REGIONS=(maine new-hampshire massachusetts)
 
-echo "==> Downloading Maine extract (skipped if unchanged)"
-if [[ -f "$PBF" ]]; then
-  curl -fL --progress-bar -z "$PBF" -o "$PBF" "$PBF_URL"
-else
-  curl -fL --progress-bar -o "$PBF" "$PBF_URL"
-fi
+trail_parts=()
+route_parts=()
+for region in "${REGIONS[@]}"; do
+  pbf="build/$region-latest.osm.pbf"
+  url="https://download.geofabrik.de/north-america/us/$region-latest.osm.pbf"
+  echo "==> Downloading $region extract (skipped if unchanged)"
+  if [[ -f "$pbf" ]]; then
+    curl -fL --progress-bar -z "$pbf" -o "$pbf" "$url"
+  else
+    curl -fL --progress-bar -o "$pbf" "$url"
+  fi
 
-echo "==> Filtering to bikeable trails"
-osmium tags-filter "$PBF" w/highway=path,track,cycleway,footway,bridleway \
-  --overwrite -o build/trails.osm.pbf
+  echo "==> Filtering $region to trails and trail routes"
+  osmium tags-filter "$pbf" w/highway=path,track,cycleway,footway,bridleway \
+    --overwrite -o "build/$region-trails.osm.pbf"
+  osmium tags-filter "$pbf" r/route=mtb,bicycle,hiking,foot -R \
+    --overwrite -o "build/$region-routes.osm.pbf"
+  trail_parts+=("build/$region-trails.osm.pbf")
+  route_parts+=("build/$region-routes.osm.pbf")
+done
+
+# Ways and routes that cross a state line are in both extracts; merge keeps one copy.
+echo "==> Merging states"
+osmium merge "${trail_parts[@]}" --overwrite -o build/trails.osm.pbf
+osmium merge "${route_parts[@]}" --overwrite -o build/routes.osm.pbf
 
 echo "==> Exporting trail lines"
 osmium export build/trails.osm.pbf \
@@ -40,8 +55,6 @@ osmium export build/trails.osm.pbf \
   -f geojsonseq --overwrite -o build/trails.geojsonseq
 
 echo "==> Adding route names and bike flags"
-osmium tags-filter "$PBF" r/route=mtb,bicycle,hiking,foot -R \
-  --overwrite -o build/routes.osm.pbf
 osmium cat build/routes.osm.pbf -f opl --overwrite -o build/routes.opl
 # Local trail names (gitignored), collected with import-trail-names.py.
 LOCAL_NAMES=local/trail-names.csv
@@ -53,8 +66,8 @@ python3 -I find-junctions.py build/trails-named.geojsonseq build/junctions.geojs
 
 echo "==> Building PMTiles"
 tippecanoe \
-  -o build/maine-trails.pmtiles --force \
-  -n "Maine trails" \
+  -o build/trails.pmtiles --force \
+  -n "Trails (ME, NH, MA)" \
   -A '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' \
   -Z 8 -z 14 \
   -P \
@@ -65,6 +78,6 @@ tippecanoe \
 
 echo "==> Copying into the app bundle"
 mkdir -p ../assets/maps
-cp build/maine-trails.pmtiles ../assets/maps/maine-trails.pmtiles
+cp build/trails.pmtiles ../assets/maps/trails.pmtiles
 
-ls -lh ../assets/maps/maine-trails.pmtiles
+ls -lh ../assets/maps/trails.pmtiles

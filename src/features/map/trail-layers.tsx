@@ -198,7 +198,7 @@ const TRAIL_LAYERS: LayerProps[] = [
 ];
 
 /**
- * Offline Maine trails overlay from the bundled PMTiles: colored trail lines
+ * Offline trails overlay (Maine, New Hampshire, Massachusetts) from the bundled PMTiles: colored trail lines
  * (green for bike trails),
  * names along the lines, one-way arrows, and junction markers for picking a
  * branch at a fork.
@@ -210,7 +210,7 @@ export function TrailLayers() {
   }
 
   return (
-    <VectorSource id="maine-trails" url={url}>
+    <VectorSource id="trails" url={url}>
       {TRAIL_LAYERS.map(layer => (
         <Layer key={layer.id} {...layer} />
       ))}

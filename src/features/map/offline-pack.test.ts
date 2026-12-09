@@ -1,7 +1,7 @@
 import type { OfflinePackStatus } from '@maplibre/maplibre-react-native';
 import { OfflineManager } from '@maplibre/maplibre-react-native';
 
-import { MAINE_BOUNDS, MAP_STYLE_URL } from '@/features/map/constants';
+import { MAP_STYLE_URL, REGION_BOUNDS } from '@/features/map/constants';
 import {
   AREA_PACK,
   BASE_PACK,
@@ -42,7 +42,7 @@ function fakePack(id: string, version: number, packStatus: OfflinePackStatus) {
   return {
     id,
     metadata: { name: BASE_PACK.name, version },
-    bounds: MAINE_BOUNDS,
+    bounds: REGION_BOUNDS,
     status: jest.fn().mockResolvedValue(packStatus),
     resume: jest.fn().mockResolvedValue(undefined),
     pause: jest.fn(),
@@ -56,7 +56,7 @@ beforeEach(() => {
 });
 
 describe('ensureBasePack', () => {
-  it('creates the Maine pack when none exists', async () => {
+  it('creates the base pack when none exists', async () => {
     manager.getPacks.mockResolvedValue([]);
     const l = listeners();
 
@@ -65,7 +65,7 @@ describe('ensureBasePack', () => {
     expect(manager.createPack).toHaveBeenCalledWith(
       {
         mapStyle: MAP_STYLE_URL,
-        bounds: MAINE_BOUNDS,
+        bounds: REGION_BOUNDS,
         minZoom: BASE_PACK.minZoom,
         maxZoom: BASE_PACK.maxZoom,
         metadata: { name: BASE_PACK.name, version: BASE_PACK.version },
@@ -122,8 +122,8 @@ describe('isPackComplete', () => {
 describe('countTiles', () => {
   it('counts tiles across a zoom range', () => {
     // Same figures as the Python estimate used to size the base pack.
-    expect(countTiles(MAINE_BOUNDS, 0, 14)).toBe(76262);
-    expect(countTiles(MAINE_BOUNDS, 11, 11)).toBe(925);
+    expect(countTiles(REGION_BOUNDS, 0, 14)).toBe(160783);
+    expect(countTiles(REGION_BOUNDS, 11, 11)).toBe(1989);
   });
 
   it('counts a single tile for a tiny area', () => {
@@ -158,7 +158,7 @@ describe('listSavedAreas', () => {
     const area = (id: string, savedAt: string) => ({
       id,
       metadata: { name: AREA_PACK.name, savedAt },
-      bounds: MAINE_BOUNDS,
+      bounds: REGION_BOUNDS,
       status: jest.fn().mockResolvedValue(done),
     });
     const base = fakePack('base', BASE_PACK.version, done);

@@ -1,10 +1,10 @@
-import trailsTiles from '@assets/maps/maine-trails.pmtiles';
+import trailsTiles from '@assets/maps/trails.pmtiles';
 import { Asset } from 'expo-asset';
 
 import * as React from 'react';
 
 /**
- * Unpacks the bundled Maine trails PMTiles to a local file and returns a
+ * Unpacks the bundled trails PMTiles to a local file and returns a
  * `pmtiles://file://…` URL for a MapLibre VectorSource. Returns null until the
  * file is ready, or if it could not be loaded.
  */
