@@ -7,21 +7,39 @@ import type {
 } from '@maplibre/maplibre-react-native';
 import { OfflineManager } from '@maplibre/maplibre-react-native';
 
+import { AREA } from '@/features/map/area';
 import { MAP_STYLE_URL, REGION_BOUNDS } from '@/features/map/constants';
 
 /**
- * Base pack for the covered states: style, sprites, and font glyphs (so trail
- * names and one-way arrows render offline) plus base map tiles up to zoom 11
- * (~2,700 tiles). Bump `version` when the style, zoom range or region changes
- * so installed apps replace their old pack. (The name predates NH and MA; it
- * stays so version 1 Maine-only packs are found and deleted.)
+ * Base pack for the build's area: style, sprites, and font glyphs (so trail
+ * names and one-way arrows render offline) plus base map tiles up to the
+ * area's `baseMaxZoom` (11 for the three states, ~2,700 tiles; 14, full
+ * detail, for a small area like Greater Portland, ~1,000 tiles). A pack is
+ * kept only while its area and `version` match; bump `version` when the style
+ * URL changes so installed apps replace their old pack.
  */
 export const BASE_PACK = {
-  name: 'maine-base',
-  version: 2,
+  name: 'base',
+  version: 3,
+  area: AREA.id,
   minZoom: 0,
-  maxZoom: 11,
+  maxZoom: AREA.baseMaxZoom,
 } as const;
+
+// Base pack names used by earlier versions, deleted when found.
+const LEGACY_BASE_PACK_NAMES = ['maine-base'];
+
+function isBasePack(name: unknown) {
+  return name === BASE_PACK.name || LEGACY_BASE_PACK_NAMES.includes(name as string);
+}
+
+function isCurrentBasePack(metadata: Record<string, unknown>) {
+  return (
+    metadata.name === BASE_PACK.name
+    && metadata.version === BASE_PACK.version
+    && metadata.area === BASE_PACK.area
+  );
+}
 
 type Listeners = {
   onProgress: OfflinePackProgressListener;
@@ -42,10 +60,8 @@ export async function ensureBasePack({
   onError,
 }: Listeners): Promise<OfflinePack> {
   const packs = await OfflineManager.getPacks();
-  const basePacks = packs.filter(p => p.metadata.name === BASE_PACK.name);
-  const current = basePacks.find(
-    p => p.metadata.version === BASE_PACK.version,
-  );
+  const basePacks = packs.filter(p => isBasePack(p.metadata.name));
+  const current = basePacks.find(p => isCurrentBasePack(p.metadata));
 
   for (const pack of basePacks) {
     if (pack !== current) {
@@ -71,7 +87,11 @@ export async function ensureBasePack({
       bounds: REGION_BOUNDS,
       minZoom: BASE_PACK.minZoom,
       maxZoom: BASE_PACK.maxZoom,
-      metadata: { name: BASE_PACK.name, version: BASE_PACK.version },
+      metadata: {
+        name: BASE_PACK.name,
+        version: BASE_PACK.version,
+        area: BASE_PACK.area,
+      },
     },
     onProgress,
     onError,

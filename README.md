@@ -31,12 +31,20 @@ bun install
 
 # Build the offline trail tiles (assets/maps/trails.pmtiles). Too large for git, so this is
 # required before the first run or an EAS build, and refreshes trail data from OpenStreetMap.
-./tiles/build-trails.sh
+./tiles/build-trails.sh                     # Maine, New Hampshire, Massachusetts (63 MB)
+./tiles/build-trails.sh greater-portland    # or one area: 18 miles around Portland (1.6 MB)
 
 bun run ios       # or: bun run android
 ```
 
 MapLibre and the GPS code are native, so use a development build, not Expo Go.
+
+## Map areas
+
+A build covers one area, configured in `src/features/map/areas/`. An area lists the
+OpenStreetMap extracts to use and, optionally, a circle to clip trails to. Small areas also
+save the whole base map at full detail for offline use. `build-trails.sh <area>` records the
+area in `.env.local`, so restart the dev server with `-c` after switching.
 
 ## Checks
 

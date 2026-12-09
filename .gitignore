@@ -28,3 +28,6 @@ assets/maps/*.pmtiles
 
 # Locally collected trail names and the GPX files they came from
 tiles/local/
+
+# Local env overrides (build-trails.sh writes EXPO_PUBLIC_AREA here)
+.env*.local

@@ -1,0 +1,9 @@
+{
+  "id": "me-nh-ma",
+  "title": "Maine, New Hampshire & Massachusetts",
+  "sources": ["maine", "new-hampshire", "massachusetts"],
+  "bbox": [-73.51, 41.23, -66.9, 47.46],
+  "center": [-70.4, 44.2],
+  "zoom": 5.5,
+  "baseMaxZoom": 11
+}

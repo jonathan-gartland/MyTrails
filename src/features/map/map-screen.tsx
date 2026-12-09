@@ -11,11 +11,13 @@ import { Linking, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, FocusAwareStatusBar, Text, View } from '@/components/ui';
+import { AREA } from '@/features/map/area';
 import {
   MAP_STYLE_URL,
   REGION_CENTER,
   REGION_ZOOM,
 } from '@/features/map/constants';
+import { AREA_PACK } from '@/features/map/offline-pack';
 import { OfflineStatus } from '@/features/map/offline-status';
 import { SaveAreaButton } from '@/features/map/save-area-button';
 import { TrailInfoPanel } from '@/features/map/trail-info';
@@ -23,6 +25,10 @@ import { TrailLayers } from '@/features/map/trail-layers';
 import { useTrailPicker } from '@/features/map/trail-picker';
 import { useMapCamera } from '@/features/map/use-map-camera';
 import { useSaveArea } from '@/features/map/use-save-area';
+
+// A small area's base pack already has full detail (z14), so there's nothing
+// extra to save.
+const CAN_SAVE_AREAS = AREA.baseMaxZoom < AREA_PACK.maxZoom;
 
 export function MapScreen() {
   const insets = useSafeAreaInsets();
@@ -88,22 +94,24 @@ export function MapScreen() {
         style={{ bottom: insets.bottom + 16 }}
         pointerEvents="box-none"
       >
-        <View className="flex-row gap-2">
-          <View className="flex-1">
-            <SaveAreaButton
-              bounds={bounds}
-              state={saveArea.state}
-              onSave={saveArea.save}
+        {CAN_SAVE_AREAS && (
+          <View className="flex-row gap-2">
+            <View className="flex-1">
+              <SaveAreaButton
+                bounds={bounds}
+                state={saveArea.state}
+                onSave={saveArea.save}
+              />
+            </View>
+            <Button
+              testID="saved-areas-button"
+              variant="outline"
+              className="bg-white/90 dark:bg-charcoal-900/90"
+              label="Saved areas"
+              onPress={() => router.push('/saved-areas')}
             />
           </View>
-          <Button
-            testID="saved-areas-button"
-            variant="outline"
-            className="bg-white/90 dark:bg-charcoal-900/90"
-            label="Saved areas"
-            onPress={() => router.push('/saved-areas')}
-          />
-        </View>
+        )}
         {!hasLocation && permission && (
           <View className="rounded-lg bg-white/90 p-3 dark:bg-charcoal-900/90">
             <Text className="text-sm">
