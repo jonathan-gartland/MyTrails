@@ -1,4 +1,4 @@
-import type { LngLatBounds } from '@maplibre/maplibre-react-native';
+import type { LngLatBounds, MapRef } from '@maplibre/maplibre-react-native';
 import {
   Camera,
   Map as MapView,
@@ -18,7 +18,9 @@ import {
 } from '@/features/map/constants';
 import { OfflineStatus } from '@/features/map/offline-status';
 import { SaveAreaButton } from '@/features/map/save-area-button';
+import { TrailInfoPanel } from '@/features/map/trail-info';
 import { TrailLayers } from '@/features/map/trail-layers';
+import { useTrailPicker } from '@/features/map/trail-picker';
 import { useMapCamera } from '@/features/map/use-map-camera';
 import { useSaveArea } from '@/features/map/use-save-area';
 
@@ -43,15 +45,19 @@ export function MapScreen() {
     onTrackingChange,
     onZoomChange,
   } = useMapCamera(hasLocation);
+  const mapRef = React.useRef<MapRef>(null);
+  const picker = useTrailPicker(mapRef);
 
   return (
     <View className="flex-1">
       <FocusAwareStatusBar />
       <MapView
+        ref={mapRef}
         style={styles.map}
         mapStyle={MAP_STYLE_URL}
         compass
         scaleBar
+        onLongPress={picker.onLongPress}
         onRegionDidChange={(event) => {
           onZoomChange(event.nativeEvent.zoom);
           setBounds(event.nativeEvent.bounds);
@@ -69,6 +75,13 @@ export function MapScreen() {
       </MapView>
 
       <OfflineStatus area={saveArea.state} />
+      {picker.trails && (
+        <TrailInfoPanel
+          trails={picker.trails}
+          top={insets.top + 56}
+          onClose={picker.clear}
+        />
+      )}
 
       <View
         className="absolute inset-x-4 gap-2"
