@@ -7,6 +7,8 @@
 #
 # Layers:
 #   trails     highway=path|track|cycleway lines with name, mtb:scale, oneway:bicycle, ...
+#              plus routes (names of OSM route relations the way is in), bike=1 for
+#              ways meant for bikes, and name_from=route when the name came from a route
 #   junctions  points where 2+ trail ways meet (z13+), with the trail names there
 #
 # Map data (c) OpenStreetMap contributors, ODbL.
@@ -36,8 +38,14 @@ osmium export build/trails.osm.pbf \
   --geometry-types=linestring \
   -f geojsonseq --overwrite -o build/trails.geojsonseq
 
+echo "==> Adding route names and bike flags"
+osmium tags-filter "$PBF" r/route=mtb,bicycle,hiking,foot -R \
+  --overwrite -o build/routes.osm.pbf
+osmium cat build/routes.osm.pbf -f opl --overwrite -o build/routes.opl
+python3 -I add-route-info.py build/trails.geojsonseq build/routes.opl build/trails-named.geojsonseq
+
 echo "==> Finding junctions"
-python3 -I find-junctions.py build/trails.geojsonseq build/junctions.geojsonseq
+python3 -I find-junctions.py build/trails-named.geojsonseq build/junctions.geojsonseq
 
 echo "==> Building PMTiles"
 tippecanoe \
@@ -48,7 +56,7 @@ tippecanoe \
   -P \
   --drop-densest-as-needed \
   --extend-zooms-if-still-dropping \
-  -L trails:build/trails.geojsonseq \
+  -L trails:build/trails-named.geojsonseq \
   -L junctions:build/junctions.geojsonseq
 
 echo "==> Copying into the app bundle"
