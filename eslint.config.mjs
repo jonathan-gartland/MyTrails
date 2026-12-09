@@ -60,7 +60,6 @@ export default antfu(
             '/android',
             '/ios',
             'README.md',
-            'README-project.md',
             'ISSUE_TEMPLATE.md',
             'PULL_REQUEST_TEMPLATE.md',
           ],
