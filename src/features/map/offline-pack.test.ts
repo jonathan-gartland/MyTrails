@@ -1,7 +1,8 @@
 import type { OfflinePackStatus } from '@maplibre/maplibre-react-native';
 import { OfflineManager } from '@maplibre/maplibre-react-native';
 
-import { MAP_STYLE_URL, REGION_BOUNDS } from '@/features/map/constants';
+import { getArea } from '@/features/map/area';
+import { MAP_STYLE_URL } from '@/features/map/constants';
 import {
   AREA_PACK,
   BASE_PACK,
@@ -23,6 +24,9 @@ jest.mock('@maplibre/maplibre-react-native', () => ({
 }));
 
 const manager = jest.mocked(OfflineManager);
+
+// The three-state area: its bounds give the tile counts below.
+const TEST_AREA = getArea('me-nh-ma');
 
 function status(overrides: Partial<OfflinePackStatus> = {}): OfflinePackStatus {
   return {
@@ -49,10 +53,10 @@ function fakePack(
     metadata: {
       name: BASE_PACK.name,
       version: BASE_PACK.version,
-      area: BASE_PACK.area,
+      area: TEST_AREA.id,
       ...metadata,
     },
-    bounds: REGION_BOUNDS,
+    bounds: TEST_AREA.bbox,
     status: jest.fn().mockResolvedValue(packStatus),
     resume: jest.fn().mockResolvedValue(undefined),
     pause: jest.fn(),
@@ -70,18 +74,18 @@ describe('ensureBasePack', () => {
     manager.getPacks.mockResolvedValue([]);
     const l = listeners();
 
-    await ensureBasePack(l);
+    await ensureBasePack(TEST_AREA, l);
 
     expect(manager.createPack).toHaveBeenCalledWith(
       {
         mapStyle: MAP_STYLE_URL,
-        bounds: REGION_BOUNDS,
+        bounds: TEST_AREA.bbox,
         minZoom: BASE_PACK.minZoom,
-        maxZoom: BASE_PACK.maxZoom,
+        maxZoom: TEST_AREA.baseMaxZoom,
         metadata: {
           name: BASE_PACK.name,
           version: BASE_PACK.version,
-          area: BASE_PACK.area,
+          area: TEST_AREA.id,
         },
       },
       l.onProgress,
@@ -94,7 +98,7 @@ describe('ensureBasePack', () => {
     manager.getPacks.mockResolvedValue([pack as never]);
     const l = listeners();
 
-    const result = await ensureBasePack(l);
+    const result = await ensureBasePack(TEST_AREA, l);
 
     expect(result).toBe(pack);
     expect(manager.addListener).toHaveBeenCalledWith('current', l.onProgress, l.onError);
@@ -108,7 +112,7 @@ describe('ensureBasePack', () => {
     manager.getPacks.mockResolvedValue([pack as never]);
     const l = listeners();
 
-    await ensureBasePack(l);
+    await ensureBasePack(TEST_AREA, l);
 
     expect(pack.resume).not.toHaveBeenCalled();
     expect(l.onProgress).toHaveBeenCalledWith(pack, done);
@@ -118,7 +122,7 @@ describe('ensureBasePack', () => {
     const old = fakePack('old', status(), { version: BASE_PACK.version - 1 });
     manager.getPacks.mockResolvedValue([old as never]);
 
-    await ensureBasePack(listeners());
+    await ensureBasePack(TEST_AREA, listeners());
 
     expect(manager.deletePack).toHaveBeenCalledWith('old');
     expect(manager.createPack).toHaveBeenCalled();
@@ -128,7 +132,7 @@ describe('ensureBasePack', () => {
     const other = fakePack('other', status(), { area: 'somewhere-else' });
     manager.getPacks.mockResolvedValue([other as never]);
 
-    await ensureBasePack(listeners());
+    await ensureBasePack(TEST_AREA, listeners());
 
     expect(manager.deletePack).toHaveBeenCalledWith('other');
     expect(manager.createPack).toHaveBeenCalled();
@@ -138,7 +142,7 @@ describe('ensureBasePack', () => {
     const legacy = fakePack('legacy', status(), { name: 'maine-base', version: 2, area: undefined });
     manager.getPacks.mockResolvedValue([legacy as never]);
 
-    await ensureBasePack(listeners());
+    await ensureBasePack(TEST_AREA, listeners());
 
     expect(manager.deletePack).toHaveBeenCalledWith('legacy');
   });
@@ -155,8 +159,8 @@ describe('isPackComplete', () => {
 describe('countTiles', () => {
   it('counts tiles across a zoom range', () => {
     // Same figures as the Python estimate used to size the base pack.
-    expect(countTiles(REGION_BOUNDS, 0, 14)).toBe(160783);
-    expect(countTiles(REGION_BOUNDS, 11, 11)).toBe(1989);
+    expect(countTiles(TEST_AREA.bbox, 0, 14)).toBe(160783);
+    expect(countTiles(TEST_AREA.bbox, 11, 11)).toBe(1989);
   });
 
   it('counts a single tile for a tiny area', () => {
@@ -191,7 +195,7 @@ describe('listSavedAreas', () => {
     const area = (id: string, savedAt: string) => ({
       id,
       metadata: { name: AREA_PACK.name, savedAt },
-      bounds: REGION_BOUNDS,
+      bounds: TEST_AREA.bbox,
       status: jest.fn().mockResolvedValue(done),
     });
     const base = fakePack('base', done);

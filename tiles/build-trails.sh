@@ -90,10 +90,11 @@ osmium export build/trails.osm.pbf \
 
 echo "==> Adding route names and bike flags"
 osmium cat build/routes.osm.pbf -f opl --overwrite -o build/routes.opl
-# Local trail names (gitignored), collected with import-trail-names.py.
+# Local trail names (gitignored), collected with import-trail-names.py. These
+# are personal, so publish-areas.sh sets NO_LOCAL_NAMES=1 to leave them out.
 LOCAL_NAMES=local/trail-names.csv
 python3 -I add-route-info.py build/trails.geojsonseq build/routes.opl build/trails-named.geojsonseq \
-  $([[ -f "$LOCAL_NAMES" ]] && echo "$LOCAL_NAMES")
+  $([[ -f "$LOCAL_NAMES" && "${NO_LOCAL_NAMES:-0}" != 1 ]] && echo "$LOCAL_NAMES")
 
 echo "==> Finding junctions"
 python3 -I find-junctions.py build/trails-named.geojsonseq build/junctions.geojsonseq

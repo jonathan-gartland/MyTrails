@@ -1,3 +1,4 @@
+import type { Area } from '@/features/map/area';
 import { OfflineManager } from '@maplibre/maplibre-react-native';
 import * as React from 'react';
 
@@ -9,31 +10,36 @@ export type BasePackState
     | { status: 'ready' }
     | { status: 'error'; message: string };
 
-/** Starts or resumes the statewide offline base pack and tracks its progress. */
-export function useBasePack(): BasePackState {
-  const [state, setState] = React.useState<BasePackState>({
-    status: 'checking',
-  });
+/**
+ * Starts or resumes the offline base pack for `area` and tracks its progress.
+ * Switching areas replaces the pack; until the new one reports, the state is
+ * 'checking'.
+ */
+export function useBasePack(area: Area): BasePackState {
+  const [reported, setReported] = React.useState<{
+    areaId: string;
+    state: BasePackState;
+  } | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
     let packId: string | undefined;
+    const report = (state: BasePackState) => {
+      if (!cancelled) {
+        setReported({ areaId: area.id, state });
+      }
+    };
 
-    ensureBasePack({
+    ensureBasePack(area, {
       onProgress: (_pack, status) => {
-        if (cancelled) {
-          return;
-        }
-        setState(
+        report(
           isPackComplete(status)
             ? { status: 'ready' }
             : { status: 'downloading', percentage: Math.floor(status.percentage) },
         );
       },
       onError: (_pack, error) => {
-        if (!cancelled) {
-          setState({ status: 'error', message: error.message });
-        }
+        report({ status: 'error', message: error.message });
       },
     })
       .then((pack) => {
@@ -44,9 +50,7 @@ export function useBasePack(): BasePackState {
       })
       .catch((error: unknown) => {
         console.warn('Offline base pack failed', error);
-        if (!cancelled) {
-          setState({ status: 'error', message: String(error) });
-        }
+        report({ status: 'error', message: String(error) });
       });
 
     return () => {
@@ -55,7 +59,7 @@ export function useBasePack(): BasePackState {
         OfflineManager.removeListener(packId);
       }
     };
-  }, []);
+  }, [area]);
 
-  return state;
+  return reported?.areaId === area.id ? reported.state : { status: 'checking' };
 }

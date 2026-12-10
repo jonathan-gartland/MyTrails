@@ -6,6 +6,7 @@ import type {
 import { Layer, VectorSource } from '@maplibre/maplibre-react-native';
 import * as React from 'react';
 
+import { useActiveArea } from '@/features/areas/use-active-area';
 import { useTrailsTilesUrl } from '@/features/map/use-trails-tiles-url';
 
 // Fonts must exist on the base style's glyph server (OpenFreeMap: Noto Sans).
@@ -204,13 +205,17 @@ const TRAIL_LAYERS: LayerProps[] = [
  * branch at a fork.
  */
 export function TrailLayers() {
-  const url = useTrailsTilesUrl();
+  const area = useActiveArea.use.area();
+  const downloadedTiles = useActiveArea.use.tilesUri();
+  const builtInUrl = useTrailsTilesUrl();
+  const url = downloadedTiles ? `pmtiles://${downloadedTiles}` : builtInUrl;
   if (!url) {
     return null;
   }
 
+  // A source's id can't change, so each area gets its own (remounted) source.
   return (
-    <VectorSource id="trails" url={url}>
+    <VectorSource key={area.id} id={`trails-${area.id}`} url={url}>
       {TRAIL_LAYERS.map(layer => (
         <Layer key={layer.id} {...layer} />
       ))}
