@@ -66,6 +66,15 @@ Each build is for one map area, a JSON config in `src/features/map/areas/` (regi
 
 `./tiles/build-trails.sh greater-portland` builds that area's trails and writes `EXPO_PUBLIC_AREA=greater-portland` to `.env.local` (gitignored, but uploaded to EAS) so the app matches; restart the dev server with `-c`. With no `.env.local`, the app uses `me-nh-ma`. `--no-install` only builds `tiles/build/trails-<area>.pmtiles` (for checking an area or publishing it) and leaves the app's tiles and `.env.local` alone. The base offline pack is tagged with the area, so switching areas replaces it.
 
+### Downloadable areas
+
+The app ships with one built-in area (the bundled `trails.pmtiles`) and can download others from the Areas screen (`src/app/areas.tsx`, `src/features/areas/`):
+
+- `manifest.ts`: the published list, `areas.json`, at `AREAS_MANIFEST_URL` (the `areas` GitHub release of this repo; override with `EXPO_PUBLIC_AREAS_URL`). Each entry is an area config plus `file`, `bytes`, `builtAt`.
+- `area-storage.ts`: downloads to `<documents>/areas/<id>.pmtiles` + `<id>.json` (expo-file-system), and remembers the chosen area in `selected.json`.
+- `use-active-area.ts`: Zustand store of the area in use (`area`, `tilesUri`: null means built-in). The trail layer, base offline pack (`useBasePack(area)`), opening view and save buttons all follow it; switching uses `useMapFocus` to fly the camera.
+- Publishing: `./tiles/publish-areas.sh [area ...]` builds into `tiles/build/publish/` with `areas.json` (`make-manifest.py`); `--upload` pushes to the `areas` release (public). To test locally, serve that folder (`python3 -m http.server -d tiles/build/publish 8000`) and start the dev server with `EXPO_PUBLIC_AREAS_URL=http://<mac-ip>:8000/areas.json`.
+
 ## How: Essential Rules
 
 - ✅ **DO** use absolute imports: `@/components/ui/button`

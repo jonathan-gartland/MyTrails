@@ -1,3 +1,4 @@
+import type { Area } from '@/features/map/area';
 import type { SaveAreaState } from '@/features/map/use-save-area';
 import * as React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,12 +20,13 @@ function areaMessage(area: SaveAreaState) {
 }
 
 /**
- * Pill at the top of the map showing offline downloads: the statewide base
- * pack on first launch, and any "Save this area" download.
+ * Pill at the top of the map showing offline downloads: the base pack for the
+ * map area (on first launch or after switching areas), and any "Save this
+ * area" download.
  */
-export function OfflineStatus({ area }: { area: SaveAreaState }) {
+export function OfflineStatus({ mapArea, area }: { mapArea: Area; area: SaveAreaState }) {
   const insets = useSafeAreaInsets();
-  const pack = useBasePack();
+  const pack = useBasePack(mapArea);
 
   const messages: string[] = [];
   if (pack.status === 'downloading') {

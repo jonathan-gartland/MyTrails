@@ -47,6 +47,13 @@ OpenStreetMap extracts to use and, optionally, a circle to clip trails to. Small
 save the whole base map at full detail for offline use. `build-trails.sh <area>` records the
 area in `.env.local`, so restart the dev server with `-c` after switching.
 
+### Downloading areas in the app
+
+The **Areas** button on the map lists published areas. Download one and the app switches to it:
+trails, offline base map and opening view. Downloaded areas work offline, and you can switch
+back to the built-in area any time. Areas are published as files on this repo's `areas` GitHub
+release with `./tiles/publish-areas.sh --upload`.
+
 To add your own area, copy a config (for example `kingdom-trails.json`), change the id, title,
 sources and circle, and register it in `src/features/map/area.ts`. `area.schema.json` describes
 every field, and `./tiles/build-trails.sh <area> --no-install` builds just the trail file so you

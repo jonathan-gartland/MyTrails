@@ -5,25 +5,23 @@ import type {
   OfflinePackProgressListener,
   OfflinePackStatus,
 } from '@maplibre/maplibre-react-native';
-import { OfflineManager } from '@maplibre/maplibre-react-native';
+import type { Area } from '@/features/map/area';
 
-import { AREA } from '@/features/map/area';
-import { MAP_STYLE_URL, REGION_BOUNDS } from '@/features/map/constants';
+import { OfflineManager } from '@maplibre/maplibre-react-native';
+import { MAP_STYLE_URL } from '@/features/map/constants';
 
 /**
- * Base pack for the build's area: style, sprites, and font glyphs (so trail
+ * Base pack for the active area: style, sprites, and font glyphs (so trail
  * names and one-way arrows render offline) plus base map tiles up to the
  * area's `baseMaxZoom` (11 for the three states, ~2,700 tiles; 14, full
  * detail, for a small area like Greater Portland, ~1,000 tiles). A pack is
- * kept only while its area and `version` match; bump `version` when the style
- * URL changes so installed apps replace their old pack.
+ * kept only while its area and `version` match, so switching areas replaces
+ * it; bump `version` when the style URL changes.
  */
 export const BASE_PACK = {
   name: 'base',
   version: 3,
-  area: AREA.id,
   minZoom: 0,
-  maxZoom: AREA.baseMaxZoom,
 } as const;
 
 // Base pack names used by earlier versions, deleted when found.
@@ -33,11 +31,11 @@ function isBasePack(name: unknown) {
   return name === BASE_PACK.name || LEGACY_BASE_PACK_NAMES.includes(name as string);
 }
 
-function isCurrentBasePack(metadata: Record<string, unknown>) {
+function isCurrentBasePack(metadata: Record<string, unknown>, area: Area) {
   return (
     metadata.name === BASE_PACK.name
     && metadata.version === BASE_PACK.version
-    && metadata.area === BASE_PACK.area
+    && metadata.area === area.id
   );
 }
 
@@ -55,13 +53,13 @@ export function isPackComplete(status: OfflinePackStatus) {
  * Deletes base packs from older versions, resumes an unfinished download,
  * and reports a finished pack straight to `onProgress`.
  */
-export async function ensureBasePack({
-  onProgress,
-  onError,
-}: Listeners): Promise<OfflinePack> {
+export async function ensureBasePack(
+  area: Area,
+  { onProgress, onError }: Listeners,
+): Promise<OfflinePack> {
   const packs = await OfflineManager.getPacks();
   const basePacks = packs.filter(p => isBasePack(p.metadata.name));
-  const current = basePacks.find(p => isCurrentBasePack(p.metadata));
+  const current = basePacks.find(p => isCurrentBasePack(p.metadata, area));
 
   for (const pack of basePacks) {
     if (pack !== current) {
@@ -84,13 +82,13 @@ export async function ensureBasePack({
   return OfflineManager.createPack(
     {
       mapStyle: MAP_STYLE_URL,
-      bounds: REGION_BOUNDS,
+      bounds: area.bbox,
       minZoom: BASE_PACK.minZoom,
-      maxZoom: BASE_PACK.maxZoom,
+      maxZoom: area.baseMaxZoom,
       metadata: {
         name: BASE_PACK.name,
         version: BASE_PACK.version,
-        area: BASE_PACK.area,
+        area: area.id,
       },
     },
     onProgress,

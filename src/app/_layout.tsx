@@ -37,6 +37,7 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="saved-areas" options={{ title: 'Saved areas' }} />
+        <Stack.Screen name="areas" options={{ title: 'Areas' }} />
       </Stack>
     </Providers>
   );

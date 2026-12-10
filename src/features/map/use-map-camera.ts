@@ -3,13 +3,12 @@ import type {
   LngLatBounds,
   TrackUserLocation,
 } from '@maplibre/maplibre-react-native';
+import type { Area } from '@/features/map/area';
 import { LocationManager } from '@maplibre/maplibre-react-native';
-import * as React from 'react';
 
-import { AREA } from '@/features/map/area';
+import * as React from 'react';
 import {
   MIN_FOLLOW_ZOOM,
-  REGION_ZOOM,
   TRAIL_ZOOM,
 } from '@/features/map/constants';
 import { useMapFocus } from '@/features/map/use-map-focus';
@@ -72,13 +71,13 @@ function useSavedAreaFocus(
  * Camera behavior for the map: GPS following, zooming to trail level when
  * following starts, and flying to areas picked on the saved areas screen.
  */
-export function useMapCamera(hasLocation: boolean) {
+export function useMapCamera(hasLocation: boolean, initialArea: Area) {
   const cameraRef = React.useRef<CameraRef>(null);
-  const zoomRef = React.useRef(REGION_ZOOM);
+  const zoomRef = React.useRef(initialArea.zoom);
   // Areas with followOnOpen: false open on the whole area instead; the
   // "Follow my location" button starts following.
   const [tracking, setTracking] = React.useState<TrackUserLocation | null>(
-    AREA.followOnOpen === false ? null : 'heading',
+    () => (initialArea.followOnOpen === false ? null : 'heading'),
   );
 
   // Zoom to trail level once when following starts, then leave zoom to the
